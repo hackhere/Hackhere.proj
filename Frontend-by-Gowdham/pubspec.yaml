@@ -1,0 +1,53 @@
+name: hotel_booking
+description: "Premium hotel booking platform - Flutter frontend."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  intl: ^0.20.3
+  model_viewer_plus: ^1.10.0
+  web: ^1.1.2
+  webview_flutter: ^4.14.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - lib/assets/images/
+    - lib/assets/panoramas/
+    - lib/assets/models/
+
+  # Every font listed here loads before the first frame on the web, so list only
+  # the weights that are used.
+  fonts:
+    - family: BricolageGrotesque
+      fonts:
+        - asset: lib/assets/fonts/BricolageGrotesque-Bold.ttf
+          weight: 700
+    - family: Figtree
+      fonts:
+        - asset: lib/assets/fonts/Figtree-Regular.ttf
+          weight: 400
+        - asset: lib/assets/fonts/Figtree-Medium.ttf
+          weight: 500
+        - asset: lib/assets/fonts/Figtree-SemiBold.ttf
+          weight: 600
+    # Flutter web downloads Roboto from Google unless the app supplies it.
+    - family: Roboto
+      fonts:
+        - asset: lib/assets/fonts/Figtree-Regular.ttf
+    # Four icons from Font Awesome Free Brands (SIL OFL 1.1).
+    - family: SocialIcons
+      fonts:
+        - asset: lib/assets/fonts/SocialIcons.otf
