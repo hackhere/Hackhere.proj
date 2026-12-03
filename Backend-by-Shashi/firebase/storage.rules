@@ -1,0 +1,10 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Start closed. Add access rules for reviewed media flows later.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

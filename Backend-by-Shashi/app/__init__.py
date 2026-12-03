@@ -1,0 +1,1 @@
+"""Travel Verse API application."""

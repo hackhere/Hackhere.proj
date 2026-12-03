@@ -1,0 +1,51 @@
+[project]
+name = "travel-verse-api"
+version = "0.1.0"
+description = "FastAPI backend for Travel Verse"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "anthropic>=0.50,<1",
+  "fastapi[standard]>=0.115,<1",
+  "firebase-admin>=6.6,<8",
+  "httpx>=0.27,<1",
+  "orjson>=3.10,<4",
+  "pydantic>=2.8,<3",
+  "pydantic-settings>=2.6,<3",
+  "python-multipart>=0.0.12,<1",
+  "razorpay>=1.4,<2",
+  "sentry-sdk[fastapi]>=2.20,<3",
+  "slowapi>=0.1.9,<1",
+  "structlog>=24.4,<26",
+  "tenacity>=9,<10",
+  "typesense>=0.21,<3",
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.11,<2",
+  "pytest>=8.3,<10",
+  "pytest-asyncio>=0.24,<2",
+  "ruff>=0.12,<1",
+]
+
+[tool.uv]
+package = false
+
+[tool.fastapi]
+entrypoint = "app.main:app"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
