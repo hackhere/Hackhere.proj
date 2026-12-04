@@ -6,11 +6,10 @@ class EqualHeightGrid extends StatelessWidget {
     super.key,
     required this.columns,
     required this.children,
-    this.spacing = 20,
   });
 
   final int columns;
-  final double spacing;
+  static const double spacing = 20;
   final List<Widget> children;
 
   @override

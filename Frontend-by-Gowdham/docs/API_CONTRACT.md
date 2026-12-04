@@ -5,7 +5,10 @@ back. Every request and response here matches a model the frontend already
 uses (`lib/data/models/`), so if the backend follows this, the screens can be
 connected without changing them.
 
-Version 0.1 (draft), 4 December 2026. Anything marked **Open question** needs
+Version 0.3 (draft), 4 December 2026. 0.2 added bookings, the wishlist and
+notifications ([section 6a](#6a-my-bookings-wishlist-notifications)); 0.3 adds
+profile editing and account deletion for Settings
+([section 6b](#6b-settings-profile-and-account)), proposed by the frontend for the backend team to confirm. Anything marked **Open question** needs
 agreement before it is built.
 
 ## Contents
@@ -16,6 +19,8 @@ agreement before it is built.
 4. [Hotel search](#4-hotel-search)
 5. [Login, create account, forgot password](#5-accounts)
 6. [AI chat](#6-ai-chat)
+   - 6a. [My bookings, wishlist, notifications](#6a-my-bookings-wishlist-notifications)
+   - 6b. [Settings: profile and account](#6b-settings-profile-and-account)
 7. [Shared objects](#7-shared-objects)
 8. [Errors](#8-errors)
 9. [Not covered yet](#9-not-covered-yet)
@@ -37,7 +42,8 @@ agreement before it is built.
 | Images | Absolute `https://` URLs. The app loads them directly and shows a placeholder if one fails. |
 | Enums | Fixed camelCase strings, listed with each field. When the app reads responses it will skip a value it does not know instead of failing. |
 | Missing values | Leave optional fields out, or send `null`. Never send an empty string to mean "none". |
-| Auth | Endpoints marked 🔒 need `Authorization: Bearer <accessToken>` from [login](#51-log-in). None of the screens built so far need it. |
+| Auth | Endpoints marked 🔒 need `Authorization: Bearer <accessToken>` from [login](#51-log-in). Without a valid token, answer `401 unauthorized`: the app then logs the user out and asks them to log in again. |
+| CORS (web app) | The web build calls the API from another origin, so the API must answer `OPTIONS` preflight requests and allow the methods `GET, POST, PUT, PATCH, DELETE` and the headers `Authorization, Content-Type, Accept`. Without them the browser blocks wishlist and profile changes. |
 
 ## 2. Endpoints at a glance
 
@@ -50,6 +56,15 @@ agreement before it is built.
 | `POST /v1/auth/signup` | Create account page | No |
 | `POST /v1/auth/password-reset` | Forgot password page | No |
 | `POST /v1/chat` | AI chat page | No (see [open questions](#10-open-questions)) |
+| `GET /v1/bookings` | My bookings | 🔒 |
+| `GET /v1/wishlist` | Wishlist page, hearts on search results | 🔒 |
+| `PUT /v1/wishlist/{hotelId}` | Saving a hotel | 🔒 |
+| `DELETE /v1/wishlist/{hotelId}` | Removing a saved hotel | 🔒 |
+| `GET /v1/notifications` | Notifications | 🔒 |
+| `POST /v1/notifications/{id}/read` | Opening one notification | 🔒 |
+| `POST /v1/notifications/read-all` | Mark all as read | 🔒 |
+| `PATCH /v1/me` | Settings: edit profile | 🔒 |
+| `DELETE /v1/me` | Settings: delete account | 🔒 |
 
 ## 3. Homepage
 
@@ -367,6 +382,150 @@ now.
 
 Replaces: `SampleChatData.reply` in `lib/data/mock_data/sample_chat_data.dart`.
 
+## 6a. My bookings, wishlist, notifications
+
+All of these need the login token (🔒). Without it, or when it has expired,
+answer `401` with code `unauthorized`: the app then forgets the session and
+asks the user to log in again.
+
+### 6a.1 My bookings
+
+`GET /v1/bookings` 🔒
+
+Every booking of the logged-in user, newest check-in first. The app splits
+them into Upcoming and Past by `status`.
+
+**Response `200`**
+
+```json
+{
+  "bookings": [
+    {
+      "id": "bkg_7f3a",
+      "reference": "TV-8K2Q4M",
+      "hotel": {
+        "id": "htl_palmera",
+        "name": "Palmera Cliff Resort",
+        "area": "Vagator",
+        "city": "Goa",
+        "imageUrl": "https://cdn.example.com/hotels/palmera/cover.jpg"
+      },
+      "checkIn": "2026-12-20",
+      "checkOut": "2026-12-23",
+      "rooms": 1,
+      "guests": 2,
+      "totalPrice": 34500,
+      "status": "upcoming"
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string | Stable and unique. |
+| `reference` | string | Shown to the user and quoted to the hotel. |
+| `hotel` | object | `id`, `name`, `area`, `city`, `imageUrl` as in [Hotel](#71-hotel). |
+| `checkIn`, `checkOut` | date | |
+| `rooms`, `guests` | integer | |
+| `totalPrice` | integer | Rupees paid for the whole stay, after any offer. |
+| `status` | string | `upcoming`, `completed` or `cancelled`. |
+
+No bookings is `200` with an empty list. Cancelling or changing a booking
+isn't part of this version.
+
+### 6a.2 Wishlist
+
+`GET /v1/wishlist` 🔒 returns the saved hotels, most recently saved first:
+
+```json
+{ "hotels": [ { "id": "htl_palmera", "name": "Palmera Cliff Resort", "...": "..." } ] }
+```
+
+Each is a [Hotel](#71-hotel); `pricePerNight` is the usual price, since no
+dates are given.
+
+`PUT /v1/wishlist/{hotelId}` 🔒 saves a hotel and `DELETE
+/v1/wishlist/{hotelId}` 🔒 removes it. Both answer `204` with no body, and
+both succeed if the hotel is already saved or already removed. An unknown
+`hotelId` is `404 not_found`.
+
+The app updates the heart straight away and puts it back if the request
+fails.
+
+### 6a.3 Notifications
+
+`GET /v1/notifications` 🔒 returns the user's notifications, newest first:
+
+```json
+{
+  "notifications": [
+    {
+      "id": "ntf_19",
+      "kind": "booking",
+      "title": "Booking confirmed",
+      "body": "Palmera Cliff Resort, 20–23 Dec. Reference TV-8K2Q4M.",
+      "createdAt": "2026-12-04T09:30:00Z",
+      "read": false
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string | |
+| `kind` | string | `booking`, `offer`, `account` or `general`; picks the icon. Unknown values show as `general`. |
+| `title` | string | One line. |
+| `body` | string | Up to about 200 characters. Plain text. |
+| `createdAt` | string | ISO 8601 date and time with a time zone. The app shows "3 h ago", "Yesterday" or the date. |
+| `read` | boolean | |
+
+`POST /v1/notifications/{id}/read` 🔒 marks one as read (when the user opens
+it) and `POST /v1/notifications/read-all` 🔒 marks all of them. Both answer
+`204` with no body.
+
+## 6b. Settings: profile and account
+
+The Settings page also has a theme choice (light, dark or follow the device).
+That is kept on the device and needs nothing from the backend.
+
+### 6b.1 Edit profile
+
+`PATCH /v1/me` 🔒
+
+```json
+{ "fullName": "Asha Raman", "phone": "9876543210" }
+```
+
+Both fields are sent every time, with the same rules as
+[create account](#52-create-account). The email can't be changed here.
+
+`200 OK` with the updated [User](#73-user):
+
+```json
+{ "user": { "id": "usr_1", "fullName": "Asha Raman", "email": "asha@example.com", "phone": "9876543210" } }
+```
+
+| Status | `code` | When |
+| --- | --- | --- |
+| 400 | `invalid_request` | A field breaks the rules; `field` names it. |
+| 401 | `unauthorized` | Token missing or expired. |
+| 409 | `phone_taken` | Another account uses the phone number (`field: "phone"`). The app shows it under the field. |
+
+### 6b.2 Change password
+
+The app reuses [forgot password](#53-forgot-password): it sends
+`POST /v1/auth/password-reset` with the logged-in user's email, and the user
+sets a new password from the emailed link. No new endpoint.
+
+### 6b.3 Delete account
+
+`DELETE /v1/me` 🔒 deletes the account and everything that belongs to it
+(wishlist, notifications; bookings as the law requires). `204` with no body.
+The app then logs the user out on the device. `401 unauthorized` if the token
+is missing or expired.
+
 ## 7. Shared objects
 
 ### 7.1 Hotel
@@ -458,9 +617,7 @@ They will be added when each screen is built:
 - **Hotel details**: "View Hotel" on search results and chat cards opens a
   placeholder. It will need `GET /v1/hotels/{id}`.
 - **Booking and payment.**
-- **My Bookings, Wishlist, Notifications, Settings**: menu items that open
-  placeholders. The heart on search results is only kept on the device for
-  now, so it will need wishlist endpoints (🔒).
+- **Terms of Service and Privacy Policy** pages: they open placeholders.
 - **Setting a new password** from the reset link.
 - **Searching from an offer**: "View Hotels" on an offer card. See open
   questions.

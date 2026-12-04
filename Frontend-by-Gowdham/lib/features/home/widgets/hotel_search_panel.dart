@@ -5,7 +5,6 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/widgets/custom_button.dart';
-import '../../../data/mock_data/hotel_data.dart';
 import '../../../data/models/hotel_search_criteria.dart';
 import 'search_field.dart';
 
@@ -13,13 +12,13 @@ class HotelSearchPanel extends StatefulWidget {
   const HotelSearchPanel({
     super.key,
     required this.onSearch,
-    required this.preferredLocationFocus,
+    this.destinations = const [],
   });
 
   final ValueChanged<HotelSearchCriteria> onSearch;
 
-  /// Owned by the screen, so the navigation bar can focus this field.
-  final FocusNode preferredLocationFocus;
+  /// Suggested as the user types. Any destination can still be typed.
+  final List<String> destinations;
 
   @override
   State<HotelSearchPanel> createState() => _HotelSearchPanelState();
@@ -31,6 +30,7 @@ class _HotelSearchPanelState extends State<HotelSearchPanel> {
 
   final _destination = TextEditingController();
   final _destinationFocus = FocusNode();
+  final _preferredLocationFocus = FocusNode();
   final _preferredLocation = TextEditingController();
   late DateTime _checkIn;
   late DateTime _checkOut;
@@ -56,6 +56,7 @@ class _HotelSearchPanelState extends State<HotelSearchPanel> {
   void dispose() {
     _destination.dispose();
     _destinationFocus.dispose();
+    _preferredLocationFocus.dispose();
     _preferredLocation.dispose();
     super.dispose();
   }
@@ -132,6 +133,7 @@ class _HotelSearchPanelState extends State<HotelSearchPanel> {
       hasError: _destinationMissing,
       focusNode: _destinationFocus,
       child: _DestinationInput(
+        destinations: widget.destinations,
         controller: _destination,
         focusNode: _destinationFocus,
         onSubmitted: _search,
@@ -169,10 +171,10 @@ class _HotelSearchPanelState extends State<HotelSearchPanel> {
       helper:
           'e.g. quiet place near the beach with a pool, under ₹5,000 · '
           'close to the airport · Bandra',
-      focusNode: widget.preferredLocationFocus,
+      focusNode: _preferredLocationFocus,
       child: SearchTextInput(
         controller: _preferredLocation,
-        focusNode: widget.preferredLocationFocus,
+        focusNode: _preferredLocationFocus,
         hint: context.isMobile
             ? 'e.g. near the beach'
             : 'Describe it in your own words',
@@ -205,7 +207,7 @@ class _HotelSearchPanelState extends State<HotelSearchPanel> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
         boxShadow: AppTheme.raisedShadow,
       ),
@@ -274,16 +276,16 @@ class _PhoneLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const divider = Divider(
+    final divider = Divider(
       height: 1,
       indent: 12,
       endIndent: 12,
-      color: AppColors.line,
+      color: context.colors.line,
     );
     Widget pair(Widget first, Widget second) => Row(
       children: [
         Expanded(child: first),
-        Container(width: 1, height: 40, color: AppColors.line),
+        Container(width: 1, height: 40, color: context.colors.line),
         Expanded(child: second),
       ],
     );
@@ -291,7 +293,7 @@ class _PhoneLayout extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
         boxShadow: AppTheme.raisedShadow,
       ),
@@ -326,24 +328,26 @@ class _PanelHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.line)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.colors.line)),
       ),
       alignment: Alignment.centerLeft,
       child: Container(
         padding: const EdgeInsets.fromLTRB(4, 0, 8, 12),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.accent, width: 3)),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: context.colors.accent, width: 3),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.bed_outlined, color: AppColors.primary),
+            Icon(Icons.bed_outlined, color: context.colors.primary),
             const SizedBox(width: 10),
             Text(
               'Hotels',
               style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(color: AppColors.primary),
+                  ?.copyWith(color: context.colors.primary),
             ),
           ],
         ),
@@ -375,7 +379,7 @@ class _CountMenu extends StatelessWidget {
       initialValue: value,
       onSelected: onChanged,
       position: PopupMenuPosition.under,
-      color: AppColors.surface,
+      color: context.colors.surface,
       constraints: const BoxConstraints(minWidth: 140, maxHeight: 320),
       borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
       itemBuilder: (_) => [
@@ -396,11 +400,13 @@ class _CountMenu extends StatelessWidget {
 
 class _DestinationInput extends StatelessWidget {
   const _DestinationInput({
+    required this.destinations,
     required this.controller,
     required this.focusNode,
     required this.onSubmitted,
   });
 
+  final List<String> destinations;
   final TextEditingController controller;
   final FocusNode focusNode;
   final VoidCallback onSubmitted;
@@ -412,7 +418,7 @@ class _DestinationInput extends StatelessWidget {
       focusNode: focusNode,
       optionsBuilder: (value) {
         final query = value.text.trim().toLowerCase();
-        return HotelData.destinations
+        return destinations
             .where(
               (city) =>
                   city.toLowerCase().contains(query) &&
@@ -433,7 +439,7 @@ class _DestinationInput extends StatelessWidget {
           child: Material(
             elevation: 8,
             shadowColor: const Color(0x550D47A1),
-            color: AppColors.surface,
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
             clipBehavior: Clip.antiAlias,
             child: SizedBox(

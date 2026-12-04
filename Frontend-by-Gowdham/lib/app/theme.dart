@@ -13,50 +13,110 @@ abstract final class AppTheme {
     BoxShadow(color: Color(0x290D47A1), blurRadius: 40, offset: Offset(0, 16)),
   ];
 
-  static final ThemeData light = _build();
+  /// Keeps white text readable over photos.
+  static const List<Shadow> photoTextShadows = [
+    Shadow(color: Color(0x99000000), blurRadius: 4, offset: Offset(0, 1)),
+    Shadow(color: Color(0x80000000), blurRadius: 18),
+  ];
 
-  static ThemeData _build() {
+  static final ThemeData light = _build(AppColors.light, Brightness.light);
+  static final ThemeData dark = _build(AppColors.dark, Brightness.dark);
+
+  static ThemeData _build(AppColors c, Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      primary: AppColors.primary,
-      onPrimary: Colors.white,
-      secondary: AppColors.accent,
-      onSecondary: AppColors.ink,
-      surface: AppColors.surface,
-      onSurface: AppColors.ink,
-      outline: AppColors.line,
-      error: AppColors.error,
+      seedColor: AppColors.deepBlue,
+      brightness: brightness,
+      primary: c.primary,
+      onPrimary: isDark ? AppColors.deepBlue : Colors.white,
+      secondary: c.accent,
+      onSecondary: c.ink,
+      surface: c.surface,
+      onSurface: c.ink,
+      onSurfaceVariant: c.textMuted,
+      outline: c.line,
+      outlineVariant: c.line,
+      error: c.error,
     );
 
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.surface,
+      extensions: [c],
+      dividerColor: c.line,
+      canvasColor: c.surface,
+      scaffoldBackgroundColor: c.surface,
       fontFamily: 'Figtree',
-      textTheme: _textTheme(),
-      snackBarTheme: const SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.primary,
+      textTheme: _textTheme(c),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: c.surface,
+        hoverColor: Colors.transparent,
+        errorMaxLines: 2,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 18,
+        ),
+        prefixIconColor: c.textMuted,
+        suffixIconColor: c.textMuted,
+        border: _inputBorder(c.line),
+        enabledBorder: _inputBorder(c.line),
+        focusedBorder: _inputBorder(c.primary),
+        errorBorder: _inputBorder(c.error),
+        focusedErrorBorder: _inputBorder(c.error),
       ),
-      chipTheme: const ChipThemeData(
-        backgroundColor: AppColors.surface,
-        selectedColor: AppColors.primary,
-        checkmarkColor: Colors.white,
-        side: BorderSide(color: AppColors.line),
-        shape: StadiumBorder(),
-        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: c.tint,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? c.primary
+                : c.textMuted,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontFamily: 'Figtree',
+            fontSize: 13,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected)
+                ? c.primary
+                : c.textMuted,
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: c.primaryFill,
+        contentTextStyle: const TextStyle(
+          fontFamily: 'Figtree',
+          fontSize: 16,
+          color: Colors.white,
+        ),
+        actionTextColor: AppColors.skyBlue,
       ),
     );
   }
 
-  static TextTheme _textTheme() {
+  static OutlineInputBorder _inputBorder(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(radiusSmall),
+    borderSide: BorderSide(color: color, width: 1.5),
+  );
+
+  static TextTheme _textTheme(AppColors c) {
     TextStyle display(double size, double height) => TextStyle(
       fontFamily: 'BricolageGrotesque',
       fontSize: size,
       height: height,
       fontWeight: FontWeight.w700,
       letterSpacing: -size * 0.02,
-      color: AppColors.ink,
+      color: c.ink,
     );
     TextStyle body(double size, FontWeight weight, [double height = 1.5]) =>
         TextStyle(
@@ -65,7 +125,7 @@ abstract final class AppTheme {
           height: height,
           fontWeight: weight,
           letterSpacing: 0,
-          color: AppColors.ink,
+          color: c.ink,
         );
 
     return TextTheme(

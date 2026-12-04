@@ -11,9 +11,8 @@ dependencies:
     sdk: flutter
   material_ui: ^1.1.0
   intl: ^0.20.3
-  model_viewer_plus: ^1.10.0
-  web: ^1.1.2
-  webview_flutter: ^4.14.1
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -25,8 +24,6 @@ flutter:
 
   assets:
     - lib/assets/images/
-    - lib/assets/panoramas/
-    - lib/assets/models/
 
   # Every font listed here loads before the first frame on the web, so list only
   # the weights that are used.
@@ -47,7 +44,3 @@ flutter:
     - family: Roboto
       fonts:
         - asset: lib/assets/fonts/Figtree-Regular.ttf
-    # Four icons from Font Awesome Free Brands (SIL OFL 1.1).
-    - family: SocialIcons
-      fonts:
-        - asset: lib/assets/fonts/SocialIcons.otf

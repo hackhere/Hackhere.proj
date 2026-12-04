@@ -22,7 +22,7 @@ subprocess.run(
 script = (WEB / "main.dart.js").read_text(encoding="utf-8")
 # Compiled icons look like: new A.bo(57490,"MaterialIcons",null,!0)
 codes = {int(c) for c in re.findall(r'\((\d+),"MaterialIcons"', script)}
-if len(codes) < 20 or len(re.findall(r'"MaterialIcons"', script)) != len(
+if len(codes) < 5 or len(re.findall(r'"MaterialIcons"', script)) != len(
     re.findall(r'\(\d+,"MaterialIcons"', script)
 ):
     sys.exit("Icon format not recognised; the full icon font was kept.")

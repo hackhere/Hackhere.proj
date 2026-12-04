@@ -16,13 +16,20 @@ class AppLogo extends StatelessWidget {
       children: [
         CustomPaint(
           size: const Size(24, 30),
-          painter: _LogoPainter(onDark ? Colors.white : AppColors.primary),
+          painter: onDark
+              ? _LogoPainter(Colors.white, AppColors.light.accent)
+              : _LogoPainter(
+                  context.colors.primary,
+                  Theme.of(context).brightness == Brightness.dark
+                      ? context.colors.primaryFill
+                      : AppColors.skyBlue,
+                ),
         ),
         const SizedBox(width: 10),
         Text(
           AppStrings.appName,
           style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(color: onDark ? Colors.white : AppColors.ink),
+              ?.copyWith(color: onDark ? Colors.white : context.colors.ink),
         ),
       ],
     );
@@ -30,9 +37,10 @@ class AppLogo extends StatelessWidget {
 }
 
 class _LogoPainter extends CustomPainter {
-  const _LogoPainter(this.color);
+  const _LogoPainter(this.color, this.sun);
 
   final Color color;
+  final Color sun;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -47,17 +55,11 @@ class _LogoPainter extends CustomPainter {
       ..drawPath(arch, Paint()..color = color)
       ..save()
       ..clipPath(arch)
-      ..drawCircle(
-        Offset(w / 2, h),
-        w * 0.32,
-        Paint()
-          ..color = color == Colors.white
-              ? AppColors.accent
-              : AppColors.accentLight,
-      )
+      ..drawCircle(Offset(w / 2, h), w * 0.32, Paint()..color = sun)
       ..restore();
   }
 
   @override
-  bool shouldRepaint(_LogoPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(_LogoPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.sun != sun;
 }

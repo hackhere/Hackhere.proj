@@ -1,11 +1,26 @@
-# Nivasa: hotel booking frontend (Flutter)
+# Travel Verse: hotel booking frontend (Flutter)
 
-Homepage only. All data is local sample data; there is no backend.
+Homepage, hotel search, login, create account, forgot password and AI
+chat, linked together. The plan, module by module, is in
+[docs/FRONTEND_PLAN.md](docs/FRONTEND_PLAN.md).
 
 ## Run
 
     flutter pub get
     flutter run -d chrome
+
+That runs without a backend: hotels, offers and chat answers are sample data
+(each page says so), and login, create account and forgot password show "the
+account service isn't connected yet" instead of pretending to work.
+
+To use the backend, give its address when running or building:
+
+    flutter run -d chrome --dart-define=API_BASE_URL=https://api.example.com
+
+To open the app on one page (the homepage is underneath), use
+`lib/main_search.dart`, `lib/main_ai_chat.dart` or `lib/main_login.dart`
+with `-t`, or pick the page in VS Code's Run menu. On the web, addresses such
+as `/#/hotels` or `/#/login` also open that page.
 
 ## Release builds
 
@@ -22,8 +37,7 @@ Serve `build/web` with gzip or Brotli compression and HTTP caching.
 
 ## Keeping it fast
 
-- Use WebP images: about 2400 px wide for the hero, 1000 px for hotel cards.
-- Wrap heavy content below the fold in `LazyMount`.
+- Use WebP images: about 2400 px wide for the hero, 1000 px for offer cards.
 - List only the font weights you use in `pubspec.yaml`.
 - The hero photo's path is also in `web/index.html`, for the loading screen.
 
@@ -32,9 +46,10 @@ Serve `build/web` with gzip or Brotli compression and HTTP caching.
 | What | Where |
 | --- | --- |
 | App name and homepage copy | `lib/core/constants/app_strings.dart` |
-| Colours and typography | `lib/core/constants/app_colors.dart`, `lib/app/theme.dart` |
+| Colours (light and dark) and typography | `lib/core/constants/app_colors.dart`, `lib/app/theme.dart`. Widgets read colours with `context.colors`, never fixed values, so they follow the theme. |
+| App version shown in Settings | `appVersion` in `app_strings.dart` (keep in step with `pubspec.yaml`) |
 | Images | Replace files in `lib/assets/`, paths in `lib/core/constants/app_assets.dart` |
-| Sample hotels and assistant answers | `lib/data/mock_data/` |
+| Sample data used without a backend | `lib/data/mock_data/` |
 | Screens that are not built yet | `lib/app/routes.dart` |
 
 The app name also appears in the Android manifest, `ios/Runner/Info.plist` and
@@ -42,24 +57,26 @@ The app name also appears in the Android manifest, `ios/Runner/Info.plist` and
 
 ## Connecting the backend
 
-- `HomeScreen` passes `HotelData.featured` to `FeaturedHotelsSection`. Swap that
-  for fetched `Hotel` objects; `Hotel.image` accepts URLs.
-- Search produces a `HotelSearchCriteria`, passed to `AppRoutes.searchResults` as
-  the route argument. `preferredLocation` is the user's free text, or null.
-- Destination suggestions come from `HotelData.destinations`.
-- `AssistantData.replyTo` supplies the canned assistant answers.
+The requests and responses the backend should provide are in
+[docs/API_CONTRACT.md](docs/API_CONTRACT.md). On the app's side:
 
-## 3D model
+| What | Where |
+| --- | --- |
+| Backend address, time limit | `lib/core/api/api_config.dart` |
+| Requests, error handling | `lib/core/api/api_client.dart`, `api_exception.dart` |
+| One class per backend area | `lib/data/repositories/` |
+| Who is logged in | `lib/core/auth/auth_session.dart` |
+| Theme and other device settings | `lib/core/settings/app_settings.dart` |
+| Saved hotels (shared by every heart) | `lib/data/repositories/wishlist_store.dart` |
+| Pages and how they connect | `lib/app/routes.dart` |
 
-`lib/assets/models/homepage_hotel_3d_model.glb` is shown by `HotelModelViewer`.
-Its licence (CC BY 4.0, ODbL) requires the credit under the model. If you swap the
-model, update `threeDModelCredit` in `app_strings.dart` to match the new licence.
+Pages never call the API directly: each gets what it needs from a repository
+through `lib/app/routes.dart`, so pages can be tested with any data.
 
-## 360 room photo
-
-`lib/assets/panoramas/hotel_room_360.webp` is shown by `PanoramaViewer`. It was
-converted from a 1000 x 500 EXR and upscaled, so it looks soft. Replace it with any
-2:1 equirectangular WebP under the same name; 4096 x 2048 is a good size.
+My bookings, Wishlist and Notifications need a logged-in user when a backend
+is set; without one they show sample data. For the web build the backend
+must allow `PUT` and `DELETE` in its CORS settings (see the contract,
+Conventions).
 
 ## Photos
 

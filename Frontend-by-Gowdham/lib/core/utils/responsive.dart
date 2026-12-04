@@ -4,8 +4,8 @@ abstract final class Breakpoints {
   static const double tablet = 700;
   static const double desktop = 1080;
 
-  /// Width from which every navigation item fits on one line.
-  static const double fullNavigation = 1180;
+  /// Width from which offer cards get a wider photo.
+  static const double wide = 1180;
 }
 
 extension ResponsiveContext on BuildContext {

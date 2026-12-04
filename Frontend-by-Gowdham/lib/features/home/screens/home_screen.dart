@@ -1,21 +1,20 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/app_services.dart';
 import '../../../app/routes.dart';
-import '../../../data/mock_data/hotel_data.dart';
-import '../../../data/models/hotel.dart';
-import '../home_section.dart';
-import '../widgets/ai_assistant_section.dart';
-import '../widgets/featured_hotels_section.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_bottom_nav.dart';
+import '../../../core/widgets/app_menu_drawer.dart';
+import '../../../data/models/offer.dart';
 import '../widgets/hero_section.dart';
 import '../widgets/home_app_bar.dart';
-import '../widgets/home_footer.dart';
-import '../widgets/home_menu_drawer.dart';
-import '../widgets/panorama_experience_section.dart';
-import '../widgets/three_d_experience_section.dart';
-import '../widgets/why_choose_us_section.dart';
+import '../widgets/offers_section.dart';
 
 /// Assembles the homepage and owns scrolling and navigation.
+///
+/// Every screen size uses the same navigation: the menu at the top right and
+/// the bar at the bottom.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -26,98 +25,67 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _scrollController = ScrollController();
-  final _preferredLocationFocus = FocusNode();
-  final _sectionKeys = {
-    for (final section in HomeSection.values) section: GlobalKey(),
-  };
 
-  // Notifiers keep scrolling from rebuilding the whole page.
-  final _activeSection = ValueNotifier(HomeSection.home);
+  // A notifier keeps scrolling from rebuilding the whole page.
   final _scrolled = ValueNotifier(false);
+
+  late final _services = AppScope.of(context);
+  late Future<List<Offer>> _offers = _services.content.offers();
+  List<String> _destinations = const [];
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
+    // Suggestions are optional: if they fail, any destination can be typed.
+    _services.content.destinations().then(
+      (list) => mounted ? setState(() => _destinations = list) : null,
+      onError: (_) {},
+    );
+    _scrollController.addListener(
+      () => _scrolled.value = _scrollController.offset > 24,
+    );
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
-    _preferredLocationFocus.dispose();
-    _activeSection.dispose();
     _scrolled.dispose();
     super.dispose();
   }
 
-  double get _navHeight =>
-      MediaQuery.paddingOf(context).top + HomeAppBar.height;
-
-  /// Distance from the top of the window to the top of [section].
-  double? _topOf(HomeSection section) {
-    final box =
-        _sectionKeys[section]!.currentContext?.findRenderObject() as RenderBox?;
-    return box?.localToGlobal(Offset.zero).dy;
-  }
-
-  void _onScroll() {
-    _scrolled.value = _scrollController.offset > 24;
-
-    // The active section is the last one whose top has passed a line a third
-    // of the way down the window.
-    final line = MediaQuery.sizeOf(context).height / 3;
-    _activeSection.value = HomeSection.values.lastWhere(
-      (section) => (_topOf(section) ?? double.infinity) <= line,
-      orElse: () => HomeSection.home,
-    );
-  }
-
-  Future<void> _scrollTo(HomeSection section) async {
-    if (section == HomeSection.location) {
-      await _scrollTo(HomeSection.home);
-      if (mounted) _preferredLocationFocus.requestFocus();
-      return;
-    }
-    final top = _topOf(section);
-    if (top == null) return;
-    final position = _scrollController.position;
-    final target = section == HomeSection.home
-        ? 0.0
-        : (position.pixels + top - _navHeight).clamp(
-            0.0,
-            position.maxScrollExtent,
-          );
+  Future<void> _scrollToTop() async {
+    if (!_scrollController.hasClients) return;
     if (MediaQuery.disableAnimationsOf(context)) {
-      _scrollController.jumpTo(target);
+      _scrollController.jumpTo(0);
     } else {
       await _scrollController.animateTo(
-        target,
+        0,
         duration: const Duration(milliseconds: 650),
         curve: Curves.easeInOutCubic,
       );
     }
   }
 
-  void _open(String route, [Object? arguments]) {
-    Navigator.of(context).pushNamed(route, arguments: arguments);
-  }
-
-  void _openHotel(Hotel hotel) => _open(AppRoutes.hotelDetails, hotel);
-  void _openBookings() => _open(AppRoutes.bookings);
-  void _openLogin() => _open(AppRoutes.login);
+  void _open(String route, [Object? arguments]) =>
+      AppRoutes.open(context, route, arguments);
 
   @override
   Widget build(BuildContext context) {
+    final session = AppScope.of(context).session;
     return Scaffold(
       key: _scaffoldKey,
-      endDrawer: ValueListenableBuilder(
-        valueListenable: _activeSection,
-        builder: (_, active, _) => HomeMenuDrawer(
-          activeSection: active,
-          onSectionSelected: _scrollTo,
-          onBookings: _openBookings,
-          onLogin: _openLogin,
-        ),
+      // Continues the last section's colour on very tall windows.
+      backgroundColor: context.colors.mist,
+      bottomNavigationBar: AppBottomNav(
+        current: AppTab.home,
+        onHome: _scrollToTop,
+        onSearch: () => AppRoutes.openTab(context, AppRoutes.searchResults),
+        onAiChat: () => AppRoutes.openTab(context, AppRoutes.aiChat),
+      ),
+      endDrawer: AppMenuDrawer(
+        onHome: _scrollToTop,
+        onOpenPage: _open,
+        current: AppRoutes.home,
       ),
       body: Stack(
         children: [
@@ -126,26 +94,23 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               children: [
                 HeroSection(
-                  key: _sectionKeys[HomeSection.home],
-                  preferredLocationFocus: _preferredLocationFocus,
+                  destinations: _destinations,
                   onSearch: (criteria) =>
                       _open(AppRoutes.searchResults, criteria),
                 ),
-                FeaturedHotelsSection(
-                  key: _sectionKeys[HomeSection.explore],
-                  hotels: HotelData.featured,
-                  onViewHotel: _openHotel,
-                  onViewAll: () => _open(AppRoutes.searchResults),
+                FutureBuilder(
+                  future: _offers,
+                  builder: (context, snapshot) => OffersSection(
+                    offers: snapshot.data,
+                    failed: snapshot.hasError,
+                    sampleData: _services.usesSampleData,
+                    onRetry: () =>
+                        setState(() => _offers = _services.content.offers()),
+                    // Offers don't filter hotels yet: API_CONTRACT.md, open
+                    // question 6.
+                    onViewOffer: (_) => _open(AppRoutes.searchResults),
+                  ),
                 ),
-                ThreeDExperienceSection(key: _sectionKeys[HomeSection.threeD]),
-                const PanoramaExperienceSection(),
-                AiAssistantSection(
-                  key: _sectionKeys[HomeSection.assistant],
-                  onTalk: () => _open(AppRoutes.assistant),
-                  onViewHotel: _openHotel,
-                ),
-                const WhyChooseUsSection(),
-                HomeFooter(onOpenPage: (title) => _open(AppRoutes.info, title)),
               ],
             ),
           ),
@@ -154,17 +119,16 @@ class _HomeScreenState extends State<HomeScreen> {
             left: 0,
             right: 0,
             child: ListenableBuilder(
-              listenable: Listenable.merge([_activeSection, _scrolled]),
+              listenable: Listenable.merge([_scrolled, session]),
               builder: (_, _) => AnnotatedRegion<SystemUiOverlayStyle>(
                 value: _scrolled.value
                     ? SystemUiOverlayStyle.dark
                     : SystemUiOverlayStyle.light,
                 child: HomeAppBar(
-                  activeSection: _activeSection.value,
                   scrolled: _scrolled.value,
-                  onSectionSelected: _scrollTo,
-                  onBookings: _openBookings,
-                  onLogin: _openLogin,
+                  userName: session.user?.firstName,
+                  onLogo: _scrollToTop,
+                  onLogin: () => _open(AppRoutes.login),
                   onOpenMenu: () => _scaffoldKey.currentState?.openEndDrawer(),
                 ),
               ),

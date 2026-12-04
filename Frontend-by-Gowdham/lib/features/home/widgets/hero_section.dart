@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
@@ -14,23 +15,17 @@ class HeroSection extends StatelessWidget {
   const HeroSection({
     super.key,
     required this.onSearch,
-    required this.preferredLocationFocus,
+    this.destinations = const [],
   });
 
   final ValueChanged<HotelSearchCriteria> onSearch;
-  final FocusNode preferredLocationFocus;
+  final List<String> destinations;
 
   /// Space below the search panel, leaving room for its shadow.
   static const double _bottomSpace = 60;
 
   /// Height of the light area behind the lower part of the search panel.
   static const double _overlap = _bottomSpace + 120;
-
-  /// Keeps white text readable over the palm leaves and clouds.
-  static const _textShadows = [
-    Shadow(color: Color(0x99000000), blurRadius: 4, offset: Offset(0, 1)),
-    Shadow(color: Color(0x80000000), blurRadius: 18),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -42,13 +37,13 @@ class HeroSection extends StatelessWidget {
 
     return Stack(
       children: [
-        const Positioned.fill(child: ColoredBox(color: AppColors.mist)),
-        const Positioned.fill(
+        Positioned.fill(child: ColoredBox(color: context.colors.mist)),
+        Positioned.fill(
           bottom: _overlap,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ColoredBox(color: AppColors.primary),
+              ColoredBox(color: context.colors.primaryFill),
               AppImage(
                 AppAssets.heroBackground,
                 alignment: Alignment(0, -1),
@@ -78,7 +73,7 @@ class HeroSection extends StatelessWidget {
                           AppStrings.heroTitle,
                           style: titleStyle?.copyWith(
                             color: Colors.white,
-                            shadows: _textShadows,
+                            shadows: AppTheme.photoTextShadows,
                           ),
                         ),
                       ),
@@ -89,7 +84,7 @@ class HeroSection extends StatelessWidget {
                           AppStrings.heroSubtitle,
                           style: text.bodyLarge?.copyWith(
                             color: Colors.white,
-                            shadows: _textShadows,
+                            shadows: AppTheme.photoTextShadows,
                           ),
                         ),
                       ),
@@ -98,10 +93,7 @@ class HeroSection extends StatelessWidget {
                 ),
               ),
               SizedBox(height: context.isMobile ? 32 : 52),
-              HotelSearchPanel(
-                onSearch: onSearch,
-                preferredLocationFocus: preferredLocationFocus,
-              ),
+              HotelSearchPanel(onSearch: onSearch, destinations: destinations),
             ],
           ),
         ),

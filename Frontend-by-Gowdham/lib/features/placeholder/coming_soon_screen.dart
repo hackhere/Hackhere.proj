@@ -16,16 +16,16 @@ class ComingSoonScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(backgroundColor: AppColors.surface),
+      appBar: AppBar(backgroundColor: context.colors.surface),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             children: [
-              const Icon(
+              Icon(
                 Icons.king_bed_outlined,
                 size: 48,
-                color: AppColors.primary,
+                color: context.colors.primary,
               ),
               const SizedBox(height: 20),
               Text(
@@ -44,11 +44,13 @@ class ComingSoonScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 'This page is coming soon.',
-                style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
+                style: text.bodyMedium?.copyWith(
+                  color: context.colors.textMuted,
+                ),
               ),
               const SizedBox(height: 28),
               CustomButton(
-                label: 'Back to homepage',
+                label: 'Go back',
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
             ],

@@ -42,15 +42,18 @@ class SearchField extends StatelessWidget {
         final outlined = !context.isMobile;
         final focused = focusNode?.hasFocus ?? false;
         final stateColor = hasError
-            ? AppColors.error
-            : (focused ? AppColors.primary : null);
+            ? context.colors.error
+            : (focused ? context.colors.primary : null);
 
         return Material(
-          color: AppColors.surface,
+          color: context.colors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
             side: outlined
-                ? BorderSide(color: stateColor ?? AppColors.line, width: 1.5)
+                ? BorderSide(
+                    color: stateColor ?? context.colors.line,
+                    width: 1.5,
+                  )
                 : BorderSide.none,
           ),
           clipBehavior: Clip.antiAlias,
@@ -61,7 +64,10 @@ class SearchField extends StatelessWidget {
             focusColor: focusNode == null ? null : Colors.transparent,
             child: outlined
                 ? _outlinedContent(context)
-                : _phoneContent(context, stateColor ?? AppColors.textMuted),
+                : _phoneContent(
+                    context,
+                    stateColor ?? context.colors.textMuted,
+                  ),
           ),
         );
       },
@@ -71,7 +77,7 @@ class SearchField extends StatelessWidget {
   Widget _outlinedContent(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final labelStyle = text.labelSmall?.copyWith(
-      color: hasError ? AppColors.error : AppColors.textMuted,
+      color: hasError ? context.colors.error : context.colors.textMuted,
     );
     return Container(
       // Matches the fields that carry a helper line when they share a row.
@@ -93,12 +99,12 @@ class SearchField extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          child ?? _valueRow(text, trailingIcon),
+          child ?? _valueRow(context, text, trailingIcon),
           if (helper != null) ...[
             const SizedBox(height: 4),
             Text(
               helper!,
-              style: text.bodySmall?.copyWith(color: AppColors.textMuted),
+              style: text.bodySmall?.copyWith(color: context.colors.textMuted),
             ),
           ],
         ],
@@ -120,16 +126,16 @@ class SearchField extends StatelessWidget {
             style: text.labelSmall?.copyWith(color: labelColor),
           ),
           const SizedBox(height: 4),
-          child ?? _valueRow(text, null),
+          child ?? _valueRow(context, text, null),
         ],
       ),
     );
   }
 
-  Widget _valueRow(TextTheme text, IconData? icon) => Row(
+  Widget _valueRow(BuildContext context, TextTheme text, IconData? icon) => Row(
     children: [
       Expanded(child: Text(value!, style: text.titleMedium)),
-      if (icon != null) Icon(icon, size: 20, color: AppColors.primary),
+      if (icon != null) Icon(icon, size: 20, color: context.colors.primary),
     ],
   );
 }
@@ -165,10 +171,20 @@ class SearchTextInput extends StatelessWidget {
       keyboardType: TextInputType.text,
       textInputAction: TextInputAction.search,
       onSubmitted: (_) => onSubmitted(),
-      decoration: InputDecoration.collapsed(
+      // The surrounding SearchField draws the outline, so this input opts out
+      // of the theme's outlined, filled style used on the login pages.
+      decoration: InputDecoration(
+        isCollapsed: true,
+        contentPadding: EdgeInsets.zero,
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        errorBorder: InputBorder.none,
+        focusedErrorBorder: InputBorder.none,
         hintText: hint,
         hintStyle: style?.copyWith(
-          color: AppColors.textMuted,
+          color: context.colors.textMuted,
           fontWeight: FontWeight.w500,
         ),
       ),

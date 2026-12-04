@@ -7,13 +7,11 @@ class AppImage extends StatelessWidget {
   const AppImage(
     this.source, {
     super.key,
-    this.fit = BoxFit.cover,
     this.alignment = Alignment.center,
     this.semanticLabel,
   });
 
   final String source;
-  final BoxFit fit;
   final Alignment alignment;
 
   /// Leave null for decorative images.
@@ -29,15 +27,19 @@ class AppImage extends StatelessWidget {
     }
     return Image(
       image: provider,
-      fit: fit,
+      fit: BoxFit.cover,
       alignment: alignment,
       semanticLabel: semanticLabel,
       excludeFromSemantics: semanticLabel == null,
       filterQuality: FilterQuality.medium,
-      errorBuilder: (_, _, _) => const ColoredBox(
-        color: AppColors.tint,
+      errorBuilder: (_, _, _) => ColoredBox(
+        color: context.colors.tint,
         child: Center(
-          child: Icon(Icons.hotel_rounded, size: 40, color: AppColors.primary),
+          child: Icon(
+            Icons.hotel_rounded,
+            size: 40,
+            color: context.colors.primary,
+          ),
         ),
       ),
     );

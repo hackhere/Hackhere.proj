@@ -1,11 +1,11 @@
 {
-    "name": "Nivasa",
-    "short_name": "Nivasa",
+    "name": "Travel Verse",
+    "short_name": "Travel Verse",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0D47A1",
     "theme_color": "#0D47A1",
-    "description": "Nivasa hotel booking",
+    "description": "Travel Verse hotel booking",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

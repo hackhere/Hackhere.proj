@@ -5,12 +5,13 @@ enum HotelAmenity {
   spa('Spa'),
   gym('Gym'),
   parking('Parking'),
-  beachAccess('Beach');
+  beachAccess('Beach access');
 
   const HotelAmenity(this.label);
   final String label;
 }
 
+/// A hotel in search results.
 class Hotel {
   const Hotel({
     required this.id,
@@ -33,10 +34,27 @@ class Hotel {
   final double rating;
   final int reviewCount;
 
-  /// In Indian rupees.
+  /// In Indian rupees, for one room.
   final int pricePerNight;
   final List<HotelAmenity> amenities;
 
   /// Asset path or http(s) URL.
   final String image;
+
+  /// Reads a Hotel from the API (API_CONTRACT.md, 7.1). Amenities the app
+  /// doesn't know are skipped.
+  factory Hotel.fromJson(Map<String, dynamic> json) => Hotel(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    area: json['area'] as String,
+    city: json['city'] as String,
+    rating: (json['rating'] as num).toDouble(),
+    reviewCount: (json['reviewCount'] as num).toInt(),
+    pricePerNight: (json['pricePerNight'] as num).toInt(),
+    amenities: [
+      for (final name in json['amenities'] as List? ?? const [])
+        ?HotelAmenity.values.asNameMap()[name],
+    ],
+    image: json['imageUrl'] as String,
+  );
 }

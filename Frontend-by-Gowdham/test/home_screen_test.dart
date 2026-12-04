@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hotel_booking/app/app.dart';
 import 'package:hotel_booking/core/constants/app_strings.dart';
-import 'package:hotel_booking/features/home/widgets/hotel_model_viewer.dart';
 import 'package:hotel_booking/features/placeholder/coming_soon_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,10 +27,6 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  setUpAll(() {
-    HotelModelViewer.debugDisableViewer = true;
-  });
-
   group('lays out without overflow', () {
     const sizes = {
       'small phone': Size(320, 640),
@@ -48,14 +43,7 @@ void main() {
       testWidgets(name, (tester) async {
         await pumpHome(tester, size: size);
         expect(tester.takeException(), isNull);
-        for (final title in [
-          AppStrings.heroTitle,
-          AppStrings.featuredTitle,
-          AppStrings.threeDTitle,
-          AppStrings.panoramaTitle,
-          AppStrings.assistantTitle,
-          AppStrings.whyTitle,
-        ]) {
+        for (final title in [AppStrings.heroTitle, AppStrings.offersTitle]) {
           expect(find.text(title), findsOneWidget);
         }
       });
@@ -111,38 +99,51 @@ void main() {
     );
   });
 
-  testWidgets('favourite toggles', (tester) async {
+  testWidgets('an offer code can be copied', (tester) async {
     await pumpHome(tester);
-    await tapVisible(tester, find.byTooltip('Save Coral House to favourites'));
-    expect(
-      find.byTooltip('Remove Coral House from favourites'),
-      findsOneWidget,
-    );
+    await tapVisible(tester, find.text('EARLY20'));
+    expect(find.text('Code EARLY20 copied'), findsOneWidget);
   });
 
-  testWidgets('a suggested prompt shows its sample answer', (tester) async {
+  testWidgets('an offer is passed on to the hotel search', (tester) async {
     await pumpHome(tester);
-    await tapVisible(tester, find.text('Show luxury hotels under ₹5,000.'));
-    expect(find.textContaining('₹4,800 per night'), findsOneWidget);
-    expect(find.text('These two put you close to the sea:'), findsNothing);
+    await tapVisible(tester, find.text('View Hotels').first);
+    expect(find.text('20% off with code EARLY20'), findsOneWidget);
   });
 
-  testWidgets('navigation scrolls to its section', (tester) async {
-    await pumpHome(tester);
-    await tester.tap(find.text('AI Assistant'));
-    await tester.pumpAndSettle();
-    final top = tester.getTopLeft(find.text(AppStrings.assistantTitle)).dy;
-    expect(top, inInclusiveRange(76, 900));
-  });
-
-  testWidgets('phone menu opens and scrolls to a section', (tester) async {
+  testWidgets('phone menu lists the account pages', (tester) async {
     await pumpHome(tester, size: const Size(393, 852));
     await tester.tap(find.byTooltip('Open menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('3D Experiences'));
+    expect(find.text('Location Preferences'), findsNothing);
+    expect(find.text('Offers'), findsNothing);
+    await tester.tap(find.text('Wishlist'));
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsNothing);
-    final box = tester.getTopLeft(find.text(AppStrings.threeDTitle)).dy;
-    expect(box, inInclusiveRange(76, 852));
+    expect(find.text('Wishlist'), findsOneWidget);
+    // Sample mode starts with an empty wishlist.
+    expect(find.text('No saved hotels yet'), findsOneWidget);
+  });
+
+  testWidgets('bottom bar opens the search page', (tester) async {
+    await pumpHome(tester, size: const Size(393, 852));
+    await tester.tap(find.text('Search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hotel search'), findsOneWidget);
+  });
+
+  testWidgets('bottom bar opens AI chat', (tester) async {
+    await pumpHome(tester, size: const Size(393, 852));
+    await tester.tap(find.text('AI Chat'));
+    await tester.pumpAndSettle();
+    expect(find.text('AI chat'), findsOneWidget);
+  });
+
+  testWidgets('desktop uses the phone navigation', (tester) async {
+    await pumpHome(tester);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    await tester.tap(find.byTooltip('Open menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wishlist'), findsOneWidget);
   });
 }
