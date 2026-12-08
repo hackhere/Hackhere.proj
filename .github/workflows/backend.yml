@@ -1,0 +1,71 @@
+name: Backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["Backend-by-Shashi/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["Backend-by-Shashi/**", ".github/workflows/backend.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: Backend-by-Shashi
+
+jobs:
+  checks:
+    name: Lint, types and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy app tests
+      - run: uv run pytest -q
+
+  emulators:
+    name: Tests on the Firebase emulators
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FIRESTORE_EMULATOR_HOST: 127.0.0.1:8081
+      FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:9099
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --global firebase-tools@14
+      - run: uv sync --frozen
+      # A demo-* project needs no Google account: the emulators never reach Google.
+      - run: >
+          firebase emulators:exec --only firestore,auth --project demo-travel-verse-tests
+          "uv run pytest -q"
+
+  image:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --tag travel-verse-api:ci .

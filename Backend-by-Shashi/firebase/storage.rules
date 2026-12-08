@@ -2,9 +2,14 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    // Start closed. Add access rules for reviewed media flows later.
+    // Closed by default. Only the API (with the service account, which these rules
+    // don't apply to) writes files; apps upload through short-lived signed links.
     match /{allPaths=**} {
       allow read, write: if false;
+    }
+    // Approved hotel photos and tour posters are public and never change.
+    match /published/{allPaths=**} {
+      allow read: if true;
     }
   }
 }

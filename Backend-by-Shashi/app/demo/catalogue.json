@@ -1,0 +1,968 @@
+{
+  "_note": "Made-up demo hotels for development. Names, ratings and prices are not real. Pictures are generated placeholders.",
+  "hotels": [
+    {
+      "id": "htl_cubbon_leaf",
+      "name": "Cubbon Leaf Residency",
+      "area": "MG Road",
+      "city": "Bangalore",
+      "rating": 4.4,
+      "review_count": 1280,
+      "amenities": [
+        "wifi",
+        "breakfast",
+        "gym",
+        "parking"
+      ],
+      "address": "14 Museum Road, MG Road, Bangalore 560001",
+      "latitude": 12.9756,
+      "longitude": 77.605,
+      "description": "A quiet business hotel a short walk from Cubbon Park.\nBreakfast is served on the garden terrace.",
+      "photos": [
+        {
+          "image": "demo/htl_cubbon_leaf-1.png"
+        },
+        {
+          "image": "demo/htl_cubbon_leaf-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in.",
+        "Pets are not allowed."
+      ],
+      "rooms": [
+        {
+          "id": "rm_cubbon_leaf_classic",
+          "name": "Classic Room",
+          "max_guests": 2,
+          "beds": "1 queen bed",
+          "total_rooms": 12,
+          "base_price_paise": 520000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_cubbon_leaf_classic.png"
+            }
+          ],
+          "weekend_price_paise": 580000,
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_cubbon_leaf_family",
+          "name": "Family Suite",
+          "max_guests": 4,
+          "beds": "1 king bed and 2 single beds",
+          "total_rooms": 4,
+          "base_price_paise": 890000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_cubbon_leaf_family.png"
+            }
+          ],
+          "weekend_price_paise": 960000,
+          "description": "Two connected rooms for families.",
+          "free_cancellation_hours": 24
+        }
+      ]
+    },
+    {
+      "id": "htl_brick_lane",
+      "name": "Brick Lane House",
+      "area": "Koramangala",
+      "city": "Bangalore",
+      "rating": 4.1,
+      "review_count": 640,
+      "amenities": [
+        "wifi",
+        "breakfast",
+        "parking"
+      ],
+      "address": "5th Block, Koramangala, Bangalore 560095",
+      "latitude": 12.9352,
+      "longitude": 77.6245,
+      "description": "A small guesthouse among Koramangala's cafes and restaurants.",
+      "photos": [
+        {
+          "image": "demo/htl_brick_lane-1.png"
+        },
+        {
+          "image": "demo/htl_brick_lane-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_brick_lane_double",
+          "name": "Standard Double",
+          "max_guests": 2,
+          "beds": "1 double bed",
+          "total_rooms": 10,
+          "base_price_paise": 320000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_brick_lane_double.png"
+            }
+          ],
+          "weekend_price_paise": 360000,
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_brick_lane_twin",
+          "name": "Twin Room",
+          "max_guests": 2,
+          "beds": "2 single beds",
+          "total_rooms": 6,
+          "base_price_paise": 340000,
+          "refundable": false,
+          "photos": [
+            {
+              "image": "demo/rm_brick_lane_twin.png"
+            }
+          ],
+          "weekend_price_paise": 380000
+        }
+      ]
+    },
+    {
+      "id": "htl_orbit_whitefield",
+      "name": "Orbit Suites Whitefield",
+      "area": "Whitefield",
+      "city": "Bangalore",
+      "rating": 4.6,
+      "review_count": 2140,
+      "amenities": [
+        "wifi",
+        "pool",
+        "breakfast",
+        "spa",
+        "gym",
+        "parking"
+      ],
+      "address": "ITPL Main Road, Whitefield, Bangalore 560066",
+      "latitude": 12.9698,
+      "longitude": 77.75,
+      "description": "Apartment-style suites near the tech parks, with a rooftop pool and spa.",
+      "photos": [
+        {
+          "image": "demo/htl_orbit_whitefield-1.png"
+        },
+        {
+          "image": "demo/htl_orbit_whitefield-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_orbit_studio",
+          "name": "Studio Suite",
+          "max_guests": 2,
+          "beds": "1 king bed",
+          "total_rooms": 15,
+          "base_price_paise": 740000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_orbit_studio.png"
+            }
+          ],
+          "description": "Kitchenette and work desk.",
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_orbit_two_bed",
+          "name": "Two-Bedroom Suite",
+          "max_guests": 5,
+          "beds": "2 king beds and 1 sofa bed",
+          "total_rooms": 5,
+          "base_price_paise": 1380000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_orbit_two_bed.png"
+            }
+          ],
+          "free_cancellation_hours": 48
+        }
+      ]
+    },
+    {
+      "id": "htl_tidewater_marina",
+      "name": "Tidewater Hotel",
+      "area": "Marina Beach",
+      "city": "Chennai",
+      "rating": 4.3,
+      "review_count": 1870,
+      "amenities": [
+        "wifi",
+        "pool",
+        "breakfast",
+        "parking",
+        "beachAccess"
+      ],
+      "address": "Kamarajar Salai, Marina Beach, Chennai 600005",
+      "latitude": 13.05,
+      "longitude": 80.2824,
+      "description": "Sea-facing rooms across the road from Marina Beach.",
+      "photos": [
+        {
+          "image": "demo/htl_tidewater_marina-1.png"
+        },
+        {
+          "image": "demo/htl_tidewater_marina-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in.",
+        "Outside visitors are not allowed in rooms after 10 pm."
+      ],
+      "rooms": [
+        {
+          "id": "rm_tidewater_sea",
+          "name": "Sea Facing Double",
+          "max_guests": 2,
+          "beds": "1 king bed",
+          "total_rooms": 10,
+          "base_price_paise": 680000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_tidewater_sea.png"
+            }
+          ],
+          "weekend_price_paise": 760000,
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_tidewater_city",
+          "name": "City View Twin",
+          "max_guests": 2,
+          "beds": "2 single beds",
+          "total_rooms": 12,
+          "base_price_paise": 540000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_tidewater_city.png"
+            }
+          ],
+          "weekend_price_paise": 600000,
+          "free_cancellation_hours": 24
+        }
+      ]
+    },
+    {
+      "id": "htl_verandah_mylapore",
+      "name": "Verandah Inn",
+      "area": "Mylapore",
+      "city": "Chennai",
+      "rating": 4.5,
+      "review_count": 920,
+      "amenities": [
+        "wifi",
+        "breakfast"
+      ],
+      "address": "North Mada Street, Mylapore, Chennai 600004",
+      "latitude": 13.0339,
+      "longitude": 80.2676,
+      "description": "A restored family home near Kapaleeshwarar Temple, with a shaded courtyard.",
+      "photos": [
+        {
+          "image": "demo/htl_verandah_mylapore-1.png"
+        },
+        {
+          "image": "demo/htl_verandah_mylapore-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_verandah_heritage",
+          "name": "Heritage Room",
+          "max_guests": 2,
+          "beds": "1 queen bed",
+          "total_rooms": 8,
+          "base_price_paise": 420000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_verandah_heritage.png"
+            }
+          ],
+          "weekend_price_paise": 460000,
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_verandah_courtyard",
+          "name": "Courtyard Suite",
+          "max_guests": 3,
+          "beds": "1 king bed and 1 single bed",
+          "total_rooms": 3,
+          "base_price_paise": 620000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_verandah_courtyard.png"
+            }
+          ],
+          "weekend_price_paise": 680000,
+          "free_cancellation_hours": 24
+        }
+      ]
+    },
+    {
+      "id": "htl_glasshouse_omr",
+      "name": "Glasshouse Suites OMR",
+      "area": "Sholinganallur",
+      "city": "Chennai",
+      "rating": 3.9,
+      "review_count": 410,
+      "amenities": [
+        "wifi",
+        "pool",
+        "gym",
+        "parking"
+      ],
+      "address": "Old Mahabalipuram Road, Sholinganallur, Chennai 600119",
+      "latitude": 12.901,
+      "longitude": 80.2279,
+      "description": "Practical rooms for business trips along the IT corridor.",
+      "photos": [
+        {
+          "image": "demo/htl_glasshouse_omr-1.png"
+        },
+        {
+          "image": "demo/htl_glasshouse_omr-2.png"
+        }
+      ],
+      "check_in_time": "12:00",
+      "check_out_time": "12:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_glasshouse_business",
+          "name": "Business Room",
+          "max_guests": 2,
+          "beds": "1 queen bed",
+          "total_rooms": 20,
+          "base_price_paise": 360000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_glasshouse_business.png"
+            }
+          ],
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_glasshouse_exec",
+          "name": "Executive Suite",
+          "max_guests": 3,
+          "beds": "1 king bed and 1 sofa bed",
+          "total_rooms": 6,
+          "base_price_paise": 590000,
+          "refundable": false,
+          "photos": [
+            {
+              "image": "demo/rm_glasshouse_exec.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "htl_banyan_court",
+      "name": "Banyan Court",
+      "area": "Race Course",
+      "city": "Coimbatore",
+      "rating": 4.4,
+      "review_count": 760,
+      "amenities": [
+        "wifi",
+        "breakfast",
+        "gym",
+        "parking"
+      ],
+      "address": "West Club Road, Race Course, Coimbatore 641018",
+      "latitude": 11.0018,
+      "longitude": 76.9739,
+      "description": "A calm hotel under old banyan trees, close to the Race Course walking track.",
+      "photos": [
+        {
+          "image": "demo/htl_banyan_court-1.png"
+        },
+        {
+          "image": "demo/htl_banyan_court-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_banyan_deluxe",
+          "name": "Deluxe Room",
+          "max_guests": 2,
+          "beds": "1 king bed",
+          "total_rooms": 10,
+          "base_price_paise": 390000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_banyan_deluxe.png"
+            }
+          ],
+          "weekend_price_paise": 420000,
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_banyan_family",
+          "name": "Family Room",
+          "max_guests": 4,
+          "beds": "2 queen beds",
+          "total_rooms": 4,
+          "base_price_paise": 560000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_banyan_family.png"
+            }
+          ],
+          "weekend_price_paise": 600000,
+          "free_cancellation_hours": 24
+        }
+      ]
+    },
+    {
+      "id": "htl_loom_house",
+      "name": "Loom House",
+      "area": "Peelamedu",
+      "city": "Coimbatore",
+      "rating": 4.0,
+      "review_count": 350,
+      "amenities": [
+        "wifi",
+        "parking"
+      ],
+      "address": "Avinashi Road, Peelamedu, Coimbatore 641004",
+      "latitude": 11.0247,
+      "longitude": 77.0028,
+      "description": "Simple, clean rooms near the airport and the colleges.",
+      "photos": [
+        {
+          "image": "demo/htl_loom_house-1.png"
+        },
+        {
+          "image": "demo/htl_loom_house-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_loom_standard",
+          "name": "Standard Room",
+          "max_guests": 2,
+          "beds": "1 double bed",
+          "total_rooms": 12,
+          "base_price_paise": 240000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_loom_standard.png"
+            }
+          ],
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_loom_twin",
+          "name": "Twin Room",
+          "max_guests": 2,
+          "beds": "2 single beds",
+          "total_rooms": 8,
+          "base_price_paise": 260000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_loom_twin.png"
+            }
+          ],
+          "free_cancellation_hours": 24
+        }
+      ]
+    },
+    {
+      "id": "htl_siruvani_retreat",
+      "name": "Siruvani Hills Retreat",
+      "area": "Siruvani Road",
+      "city": "Coimbatore",
+      "rating": 4.7,
+      "review_count": 530,
+      "amenities": [
+        "wifi",
+        "pool",
+        "breakfast",
+        "spa",
+        "parking"
+      ],
+      "address": "Siruvani Main Road, Coimbatore 641101",
+      "latitude": 10.9563,
+      "longitude": 76.8366,
+      "description": "Cottages at the foot of the Western Ghats, an hour from the city.",
+      "photos": [
+        {
+          "image": "demo/htl_siruvani_retreat-1.png"
+        },
+        {
+          "image": "demo/htl_siruvani_retreat-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_siruvani_cottage",
+          "name": "Garden Cottage",
+          "max_guests": 3,
+          "beds": "1 king bed and 1 single bed",
+          "total_rooms": 6,
+          "base_price_paise": 780000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_siruvani_cottage.png"
+            }
+          ],
+          "weekend_price_paise": 880000,
+          "free_cancellation_hours": 48
+        },
+        {
+          "id": "rm_siruvani_valley",
+          "name": "Valley View Room",
+          "max_guests": 2,
+          "beds": "1 queen bed",
+          "total_rooms": 8,
+          "base_price_paise": 640000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_siruvani_valley.png"
+            }
+          ],
+          "weekend_price_paise": 720000,
+          "free_cancellation_hours": 24
+        }
+      ]
+    },
+    {
+      "id": "htl_palmera_cliff",
+      "name": "Palmera Cliff Resort",
+      "area": "Vagator",
+      "city": "Goa",
+      "rating": 4.8,
+      "review_count": 2310,
+      "amenities": [
+        "wifi",
+        "pool",
+        "breakfast",
+        "spa",
+        "beachAccess"
+      ],
+      "address": "Ozran Beach Road, Vagator, Goa 403509",
+      "latitude": 15.6012,
+      "longitude": 73.7354,
+      "description": "Cliffside rooms above Ozran beach.\nSunset deck and an infinity pool.",
+      "photos": [
+        {
+          "image": "demo/htl_palmera_cliff-1.png"
+        },
+        {
+          "image": "demo/htl_palmera_cliff-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in.",
+        "Pets are not allowed."
+      ],
+      "rooms": [
+        {
+          "id": "rm_palmera_deluxe_sea",
+          "name": "Deluxe Sea View",
+          "max_guests": 2,
+          "beds": "1 king bed",
+          "total_rooms": 8,
+          "base_price_paise": 1150000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_palmera_deluxe_sea.png"
+            }
+          ],
+          "weekend_price_paise": 1290000,
+          "description": "Balcony facing the sea.",
+          "free_cancellation_hours": 48
+        },
+        {
+          "id": "rm_palmera_villa",
+          "name": "Cliff Villa",
+          "max_guests": 4,
+          "beds": "2 king beds",
+          "total_rooms": 3,
+          "base_price_paise": 1950000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_palmera_villa.png"
+            }
+          ],
+          "weekend_price_paise": 2200000,
+          "free_cancellation_hours": 48
+        }
+      ]
+    },
+    {
+      "id": "htl_sandbar_bay",
+      "name": "Sandbar Bay Cottages",
+      "area": "Palolem",
+      "city": "Goa",
+      "rating": 4.3,
+      "review_count": 1145,
+      "amenities": [
+        "wifi",
+        "breakfast",
+        "beachAccess"
+      ],
+      "address": "Palolem Beach, Canacona, Goa 403702",
+      "latitude": 15.01,
+      "longitude": 74.0232,
+      "description": "Wooden cottages right on Palolem beach.",
+      "photos": [
+        {
+          "image": "demo/htl_sandbar_bay-1.png"
+        },
+        {
+          "image": "demo/htl_sandbar_bay-2.png"
+        }
+      ],
+      "check_in_time": "13:00",
+      "check_out_time": "10:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_sandbar_hut",
+          "name": "Beach Hut",
+          "max_guests": 2,
+          "beds": "1 double bed",
+          "total_rooms": 10,
+          "base_price_paise": 390000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_sandbar_hut.png"
+            }
+          ],
+          "weekend_price_paise": 450000,
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_sandbar_garden",
+          "name": "Garden Cottage",
+          "max_guests": 3,
+          "beds": "1 queen bed and 1 single bed",
+          "total_rooms": 5,
+          "base_price_paise": 520000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_sandbar_garden.png"
+            }
+          ],
+          "weekend_price_paise": 590000,
+          "free_cancellation_hours": 24
+        }
+      ]
+    },
+    {
+      "id": "htl_blue_door_inn",
+      "name": "Blue Door Inn",
+      "area": "Fontainhas, Panaji",
+      "city": "Goa",
+      "rating": 4.6,
+      "review_count": 680,
+      "amenities": [
+        "wifi",
+        "breakfast"
+      ],
+      "address": "31st January Road, Fontainhas, Panaji, Goa 403001",
+      "latitude": 15.4989,
+      "longitude": 73.832,
+      "description": "A Portuguese-era townhouse in Panaji's Latin Quarter.",
+      "photos": [
+        {
+          "image": "demo/htl_blue_door_inn-1.png"
+        },
+        {
+          "image": "demo/htl_blue_door_inn-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_blue_door_heritage",
+          "name": "Heritage Double",
+          "max_guests": 2,
+          "beds": "1 queen bed",
+          "total_rooms": 6,
+          "base_price_paise": 560000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_blue_door_heritage.png"
+            }
+          ],
+          "weekend_price_paise": 640000,
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_blue_door_balcony",
+          "name": "Balcony Suite",
+          "max_guests": 2,
+          "beds": "1 king bed",
+          "total_rooms": 2,
+          "base_price_paise": 790000,
+          "refundable": false,
+          "photos": [
+            {
+              "image": "demo/rm_blue_door_balcony.png"
+            }
+          ],
+          "weekend_price_paise": 890000
+        }
+      ]
+    },
+    {
+      "id": "htl_jubilee_terrace",
+      "name": "Jubilee Terrace Hotel",
+      "area": "Jubilee Hills",
+      "city": "Hyderabad",
+      "rating": 4.5,
+      "review_count": 1530,
+      "amenities": [
+        "wifi",
+        "pool",
+        "breakfast",
+        "spa",
+        "gym",
+        "parking"
+      ],
+      "address": "Road No. 36, Jubilee Hills, Hyderabad 500033",
+      "latitude": 17.4326,
+      "longitude": 78.4071,
+      "description": "A garden hotel with a terrace pool, close to Jubilee Hills' restaurants.",
+      "photos": [
+        {
+          "image": "demo/htl_jubilee_terrace-1.png"
+        },
+        {
+          "image": "demo/htl_jubilee_terrace-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_jubilee_premier",
+          "name": "Premier Room",
+          "max_guests": 2,
+          "beds": "1 king bed",
+          "total_rooms": 14,
+          "base_price_paise": 820000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_jubilee_premier.png"
+            }
+          ],
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_jubilee_suite",
+          "name": "Terrace Suite",
+          "max_guests": 3,
+          "beds": "1 king bed and 1 sofa bed",
+          "total_rooms": 4,
+          "base_price_paise": 1290000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_jubilee_suite.png"
+            }
+          ],
+          "free_cancellation_hours": 48
+        }
+      ]
+    },
+    {
+      "id": "htl_skyline_hitec",
+      "name": "Skyline Suites HITEC City",
+      "area": "HITEC City",
+      "city": "Hyderabad",
+      "rating": 4.2,
+      "review_count": 2890,
+      "amenities": [
+        "wifi",
+        "breakfast",
+        "gym",
+        "parking"
+      ],
+      "address": "Madhapur Main Road, HITEC City, Hyderabad 500081",
+      "latitude": 17.4435,
+      "longitude": 78.3772,
+      "description": "Serviced studios and suites a few minutes from the HITEC City offices.",
+      "photos": [
+        {
+          "image": "demo/htl_skyline_hitec-1.png"
+        },
+        {
+          "image": "demo/htl_skyline_hitec-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_skyline_studio",
+          "name": "Studio",
+          "max_guests": 2,
+          "beds": "1 queen bed",
+          "total_rooms": 20,
+          "base_price_paise": 480000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_skyline_studio.png"
+            }
+          ],
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_skyline_suite",
+          "name": "One-Bedroom Suite",
+          "max_guests": 4,
+          "beds": "1 king bed and 1 sofa bed",
+          "total_rooms": 8,
+          "base_price_paise": 690000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_skyline_suite.png"
+            }
+          ],
+          "free_cancellation_hours": 24
+        }
+      ]
+    },
+    {
+      "id": "htl_lantern_inn",
+      "name": "Lantern Inn",
+      "area": "Charminar",
+      "city": "Hyderabad",
+      "rating": 3.8,
+      "review_count": 290,
+      "amenities": [
+        "wifi",
+        "breakfast"
+      ],
+      "address": "Pathergatti Road, Charminar, Hyderabad 500002",
+      "latitude": 17.3616,
+      "longitude": 78.4747,
+      "description": "A budget inn in the old city, walking distance from Charminar and Laad Bazaar.",
+      "photos": [
+        {
+          "image": "demo/htl_lantern_inn-1.png"
+        },
+        {
+          "image": "demo/htl_lantern_inn-2.png"
+        }
+      ],
+      "check_in_time": "14:00",
+      "check_out_time": "11:00",
+      "policies": [
+        "Government photo ID required at check-in."
+      ],
+      "rooms": [
+        {
+          "id": "rm_lantern_standard",
+          "name": "Standard Room",
+          "max_guests": 2,
+          "beds": "1 double bed",
+          "total_rooms": 10,
+          "base_price_paise": 220000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_lantern_standard.png"
+            }
+          ],
+          "free_cancellation_hours": 24
+        },
+        {
+          "id": "rm_lantern_family",
+          "name": "Family Room",
+          "max_guests": 4,
+          "beds": "1 double bed and 2 single beds",
+          "total_rooms": 4,
+          "base_price_paise": 340000,
+          "refundable": true,
+          "photos": [
+            {
+              "image": "demo/rm_lantern_family.png"
+            }
+          ],
+          "free_cancellation_hours": 24
+        }
+      ]
+    }
+  ]
+}

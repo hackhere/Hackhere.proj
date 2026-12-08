@@ -1,1 +1,1 @@
-"""Firebase Authentication is client-driven; API token checks live in core.security."""
+"""Accounts: sign-up, login, password reset and refresh, through Firebase or memory."""

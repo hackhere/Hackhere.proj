@@ -12,3 +12,5 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/
+# Local file storage (FILE_STORAGE=local)
+var/

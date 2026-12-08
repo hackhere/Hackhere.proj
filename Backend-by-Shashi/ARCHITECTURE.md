@@ -1,62 +1,94 @@
-# Backend structure for the hotel booking frontend
+# Backend structure
 
-This structure follows the shared frontend chat: authentication, hotel discovery, location preferences, hotel details, interactive 3D hotel models, 360-degree room panoramas, room booking, AI assistant, and user profile. It sets up boundaries and endpoint ownership. Feature route files are intentionally scaffolds; endpoints beyond `/health` and `/api/v1/users/me` are not implemented yet.
+How the Travel Verse backend is organised, and the rules every part follows. What each endpoint does is in the [README](README.md), and the app-facing details are in the contract proposals in `docs/`.
 
 ## Layers
 
-1. `app/api/v1/router.py` mounts feature routers and preserves API versioning.
-2. Each feature's `router.py` handles HTTP inputs, auth dependencies, and response models.
-3. `schemas.py` defines request and response contracts with Pydantic.
-4. `service.py` contains feature rules and orchestration; it may call a repository or an external provider adapter.
-5. `repository.py` owns Firestore queries and transactions. Routers and services do not issue Firestore calls directly.
-6. `app/integrations/` isolates Firebase Storage, maps/geocoding, AI, and payment providers so they can be changed independently.
+1. **`app/api/v1/router.py`** mounts the feature routers under `/api/v1`.
+2. **Each feature in `app/features/<name>/`** has the same files:
+   - `router.py`: HTTP inputs, login and role checks, response models;
+   - `schemas.py`: request and response models (Pydantic, camelCase on the wire);
+   - `service.py`: the rules;
+   - `repository.py`: stored data. Routers and services don't reach into storage another way.
+3. **`app/core/`** holds what every feature shares:
+   - `config.py`: settings;
+   - `documents.py`: the document store;
+   - `security.py`: login tokens;
+   - `errors.py`: the error format;
+   - `media.py`: file checks;
+   - `observability.py`: logs, request IDs, limits;
+   - `clock.py`: India dates.
+4. **`app/integrations/`** is the only code that talks to outside services: Firebase (accounts, Firestore, Storage), Razorpay, and the AI providers. Each sits behind an interface with an in-memory or mock version, so the rules run, and are tested, without any account.
+5. **`app/workers/jobs.py`** runs the background jobs: holds, missed payments, refunds.
 
-Firebase sign-up, login, and password recovery happen in the client SDK. FastAPI verifies Firebase ID tokens and checks role and resource ownership. Never accept a role, price, availability, or payment outcome as trusted just because the client sent it.
+The app never talks to Firebase or Razorpay's servers directly, except Razorpay Checkout for card entry. Sign-up, login and payments go through this API. Never trust a role, price, availability or payment result just because the app sent it.
 
-## Frontend-to-API map
+## Features
 
-Paths below use `/api/v1`. The current-user GET route already exists. The other feature routes are proposals for the corresponding screens. FastAPI exposes the implemented API contract at `/openapi.json`.
-
-| Frontend feature | Backend module | Planned endpoints |
+| Feature | Folder | Notes |
 | --- | --- | --- |
-| Authentication | `features/authentication/` + `core/security.py` | Firebase client handles sign-up/sign-in; `GET /users/me` verifies identity |
-| Hotel search | `features/hotel_search/` | `GET /hotels`, `POST /hotels/search` |
-| Location preferences | `features/location_preferences/` | `GET /locations/search`, `GET/PUT /users/me/location-preferences` |
-| Hotel details | `features/hotel_details/` | `GET /hotels/{hotel_id}`, `GET /hotels/{hotel_id}/rooms` |
-| 3D hotel model | `features/hotel_3d/` | `GET /hotels/{hotel_id}/3d-model` returns metadata and an asset reference |
-| Room panorama | `features/room_panorama/` | `GET /rooms/{room_id}/panoramas` returns viewpoint metadata and asset references |
-| Room booking | `features/room_booking/` | `POST /bookings`, `GET /bookings/me`, `GET /bookings/{booking_id}` |
-| AI assistant | `features/ai_assistant/` | `POST /ai/chat` returns a grounded reply and hotel recommendation cards |
-| User profile | `features/user_profile/` | `GET/PATCH /users/me`, `GET /users/me/saved-hotels`, `PUT/DELETE /users/me/saved-hotels/{hotel_id}` |
+| Destinations, offers | `location_preferences/`, `offers/` | Offers apply at checkout; uses are counted in the booking transaction |
+| Search, hotel details | `hotel_search/`, `hotel_details/` | One pricing function for both, so a card and the details page always agree |
+| Tours | `tours/` | 360° photos and 3D models; files served through 15-minute links |
+| Booking | `room_booking/` | Quotes, holds, the cancellation policy (`cancellation.py`) |
+| Payments | `payments/` | Checkout, verify, webhook, refunds |
+| Accounts | `authentication/`, `user_profile/` | Firebase, or memory while developing |
+| Wishlist, notifications | `user_profile/`, `notifications/` | |
+| AI chat | `ai_assistant/` + `integrations/ai/` | Gemini or Claude with read-only catalogue tools; offline rules as fallback |
+| Staff | `staff/` | Roles, regions, organisations, the audit log, access checks |
+| Supplier portal | `suppliers/` | Drafts, review, rates calendar, uploads |
+| Admin portal | `admin/` | Review decisions and admin tools; `make_admin.py` for the first admin |
 
-Static routes such as `/hotels/search` must be registered before dynamic `/hotels/{hotel_id}` routes. The central router currently lists hotel search before hotel details for that reason.
+## The document store
 
-## Domain decisions to keep in the backend
+All data goes through `Documents` (`core/documents.py`), which has two versions:
 
-- Nearby search stores a location/landmark identifier and radius, resolves coordinates through a maps adapter, and reports distances using a consistent unit. Decide on the geocoding/maps provider before enabling live results.
-- Dates use ISO 8601. Currency values use integer paise; never floating-point prices.
-- Hotel GLB/GLTF files and room panorama images are stored in object storage or a CDN. Firestore stores metadata and references, not binary files. Resolve signed or public URLs only when the relevant viewer opens.
-- Load model and panorama metadata on demand. Do not include large media URLs in general hotel search responses.
-- Booking creation checks dates, guests, live price, and inventory in a transaction. Payment confirmation is a separate, idempotent server-side step after provider integration is configured.
-- AI recommendations must come from the hotel-search service/catalog. Chat may suggest a hotel or link to its detail page; it must not create a booking or claim availability without a fresh backend check.
-- Keep user profiles, saved hotels, chat history, and bookings scoped to the verified Firebase UID.
+- **Firestore**, in `integrations/firebase/documents.py`;
+- **memory**, for quick runs and tests.
 
-## Firestore collection proposal
+The memory version follows Firestore's rules where they matter. In particular, a transaction must read everything before it writes anything. So the business rules are written once, and the same tests run on both versions.
 
-- `users/{uid}` — profile, saved hotel IDs, and location preferences.
-- `hotels/{hotel_id}` — public catalogue fields, coordinates, amenity IDs, and model metadata reference.
-- `hotels/{hotel_id}/rooms/{room_id}` — room type, capacity, inventory reference, and panorama metadata references.
-- `bookings/{booking_id}` — owner UID, selected room, date range, quoted total in paise, and status history.
-- `chat_sessions/{session_id}` plus `messages` subcollection — owner UID and messages, with a later retention policy.
-- `landmarks/{landmark_id}` — normalized landmark name/type and coordinates, or keep provider lookup behind the maps adapter.
+**Records.** They are dataclasses, saved with `dump` and read with `load`.
 
-Use the Firebase Emulator Suite for local data work. Rules remain deny-by-default until a reviewed feature requires direct client access; sensitive booking and inventory mutations stay behind FastAPI.
+**Money.** It is stored in paise as integers and sent to the app in whole rupees, except Razorpay's `amountPaise`.
 
-## Implementation order
+**Dates and times.**
 
-1. Agree on a small OpenAPI contract for hotel list/search and hotel detail; implement catalogue read-only paths with demo emulator data.
-2. Add landmark lookup and preference-aware distance filtering.
-3. Add room inventory and booking state transitions with transaction/idempotency decisions.
-4. Add on-demand 3D/panorama metadata references and storage access policy.
-5. Add grounded AI chat over the existing search service.
-6. Add profile/saved hotel and booking history endpoints, then provider integrations and deployment configuration.
+- Dates use ISO 8601.
+- "Today" means today in India.
+- Stored times are UTC, to the second.
+
+**Indexes.** Every query filters or sorts on one field, so Firestore needs no composite index. The `nights` collection-group query needs the field override in `firebase/firestore.indexes.json`.
+
+## Rules that keep data correct
+
+- **Rooms are taken in a transaction.** It reads every night of the stay and refuses if `booked + held` would pass the rooms for sale. Search and details read a cached copy of the catalogue, refreshed every minute and at once after a change made through this API. Booking never trusts that copy.
+- **Retries are safe.**
+  - `POST /bookings` needs an `Idempotency-Key`.
+  - Each payment and webhook event is recorded once.
+  - Each refund has a fixed receipt, `{bookingId}-refund`, and is looked for before a new one is made.
+  - The jobs are safe to run twice at the same time.
+- **The cancellation policy is fixed when the guest books.** Later edits by the supplier don't change bookings already made.
+- **Every portal edit and decision carries the version it was based on.** A stale one is `409 version_conflict`.
+- **Decisions are audited.** A reviewer's decision, the change it makes and its audit entry are written in one transaction.
+- **Nobody reviews their own organisation's work.**
+- **Managers only see their own regions.**
+- **Supplier data is scoped in code.** Every supplier query is limited to the caller's organisation, and anything else answers `404`.
+- **Roles live in `staff/{uid}`, not in login tokens,** so removing a role counts on the next request.
+- **Uploads are checked by their bytes.** The type the uploader claims isn't trusted. Approved files are copied to a permanent place, so a supplier can't change what was reviewed.
+- **Deleting an account** keeps past bookings for tax records, but unlinks them from the person.
+
+## Running more than one server
+
+Three things are kept in each server's memory today:
+
+- the rate limits;
+- the catalogue cache;
+- the in-process job loop.
+
+The cache is fine on several servers. Before running more than one:
+
+- move the limits to a shared store;
+- turn `RUN_JOBS` off, and call `/internal/jobs/run` from a scheduler instead.
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

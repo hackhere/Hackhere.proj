@@ -5,9 +5,14 @@
 __pycache__/
 *.py[cod]
 *.log
+# No JSON goes into the image (keys must never be baked in) except the demo data.
 *.json
+!app/demo/*.json
 *service-account*.json
 *firebase-adminsdk*.json
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/
+var/
+tests/
+plan.txt

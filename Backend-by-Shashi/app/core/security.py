@@ -1,12 +1,19 @@
+"""Who is calling: the login token check behind every 🔒 endpoint."""
+
 import logging
+from functools import lru_cache
 from typing import Annotated, TypedDict
 
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from firebase_admin import auth
-from starlette.concurrency import run_in_threadpool
 
-from app.core.firebase import get_firebase_app
+from app.core.config import settings
+from app.core.errors import ApiError
+from app.features.authentication.identity import (
+    IdentityProvider,
+    IdentityUnavailable,
+    InvalidToken,
+)
 
 logger = logging.getLogger(__name__)
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -18,43 +25,44 @@ class AuthenticatedUser(TypedDict):
     roles: list[str]
 
 
+@lru_cache
+def get_identity() -> IdentityProvider:
+    """The account store AUTH_PROVIDER names. Tests replace it."""
+    if settings.auth_provider == "firebase":
+        from app.core.firebase import get_firebase_app
+        from app.integrations.firebase.auth import FirebaseIdentity
+
+        assert settings.firebase_web_api_key is not None  # checked by Settings
+        return FirebaseIdentity(
+            app=get_firebase_app(),
+            web_api_key=settings.firebase_web_api_key.get_secret_value(),
+            emulator_host=settings.firebase_auth_emulator_host,
+        )
+    from app.features.authentication.memory import MemoryIdentity
+
+    logger.warning("accounts_in_memory: accounts are lost on restart; set AUTH_PROVIDER")
+    return MemoryIdentity()
+
+
+def _unauthorized(message: str) -> HTTPException:
+    # The error handler sends this as `401 unauthorized` (API contract section 8).
+    return HTTPException(status_code=401, detail=message, headers={"WWW-Authenticate": "Bearer"})
+
+
 async def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+    identity: Annotated[IdentityProvider, Depends(get_identity)],
 ) -> AuthenticatedUser:
     if credentials is None or credentials.scheme.lower() != "bearer":
-        raise HTTPException(
-            status_code=401,
-            detail={
-                "code": "AUTH_REQUIRED",
-                "message": "A Firebase ID token is required.",
-                "details": {},
-            },
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
+        raise _unauthorized("Log in to continue.")
     try:
-        claims = await run_in_threadpool(
-            auth.verify_id_token,
-            credentials.credentials,
-            app=get_firebase_app(),
-        )
-    except Exception as exc:
-        logger.info("firebase_id_token_rejected", extra={"error_type": type(exc).__name__})
-        raise HTTPException(
-            status_code=401,
-            detail={
-                "code": "INVALID_TOKEN",
-                "message": "The Firebase ID token is invalid.",
-                "details": {},
-            },
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from exc
+        owner = await identity.verify(credentials.credentials)
+    except InvalidToken as exc:
+        logger.info("login_token_rejected")
+        raise _unauthorized("The login token is invalid or has expired.") from exc
+    except IdentityUnavailable as exc:
+        raise ApiError(503, "service_unavailable", "Accounts are unavailable right now.") from exc
+    return {"uid": owner.uid, "email": owner.email, "roles": owner.roles}
 
-    roles = claims.get("roles", [])
-    if not isinstance(roles, list):
-        roles = []
-    return {
-        "uid": str(claims["uid"]),
-        "email": claims.get("email"),
-        "roles": [str(role) for role in roles],
-    }
+
+CurrentUser = Annotated[AuthenticatedUser, Depends(get_current_user)]
