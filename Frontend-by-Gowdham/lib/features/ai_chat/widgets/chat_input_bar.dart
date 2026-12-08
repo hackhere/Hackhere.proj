@@ -9,12 +9,14 @@ class ChatInputBar extends StatefulWidget {
     required this.enabled,
     required this.onSend,
     this.footnote,
+    this.hintText = 'Ask about hotels, places or budgets',
   });
 
   /// False while waiting for a reply; typing is still allowed.
   final bool enabled;
   final ValueChanged<String> onSend;
   final String? footnote;
+  final String hintText;
 
   @override
   State<ChatInputBar> createState() => _ChatInputBarState();
@@ -87,7 +89,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
-                        hintText: 'Ask about hotels, places or budgets',
+                        hintText: widget.hintText,
                         hintStyle: text.bodyMedium?.copyWith(
                           color: context.colors.textMuted,
                         ),

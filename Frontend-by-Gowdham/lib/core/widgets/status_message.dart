@@ -14,6 +14,7 @@ class StatusMessage extends StatelessWidget {
     required this.body,
     this.actionLabel,
     this.onAction,
+    this.reference,
   });
 
   /// A list that couldn't be loaded, such as "your bookings".
@@ -22,18 +23,23 @@ class StatusMessage extends StatelessWidget {
     Object error, {
     required VoidCallback onRetry,
   }) {
+    final api = error is ApiException ? error : null;
     final offline =
-        error is ApiException &&
-        (error.code == ApiException.network ||
-            error.code == ApiException.timeout);
+        api?.code == ApiException.network || api?.code == ApiException.timeout;
     return StatusMessage(
       icon: offline ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
       title: "We couldn't load $what",
-      body: offline
-          ? 'Check your connection and try again.'
-          : 'Something went wrong on our side. Try again in a moment.',
+      body: switch (api?.code) {
+        ApiException.network ||
+        ApiException.timeout => 'Check your connection and try again.',
+        // Contract v0.5, section 6.3: over 600 requests a minute.
+        'too_many_attempts' =>
+          'Too many requests for now. Try again in a minute.',
+        _ => 'Something went wrong on our side. Try again in a moment.',
+      },
       actionLabel: 'Try again',
       onAction: onRetry,
+      reference: api?.requestId,
     );
   }
 
@@ -56,6 +62,9 @@ class StatusMessage extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// The backend's ID for the failed request, to quote when reporting it.
+  final String? reference;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -76,6 +85,14 @@ class StatusMessage extends StatelessWidget {
           if (action != null && actionLabel != null) ...[
             const SizedBox(height: 20),
             CustomButton(label: actionLabel!, onPressed: action),
+          ],
+          if (reference != null) ...[
+            const SizedBox(height: 16),
+            SelectableText(
+              'Reference: $reference',
+              style: text.bodySmall?.copyWith(color: context.colors.textMuted),
+              textAlign: TextAlign.center,
+            ),
           ],
         ],
       ),

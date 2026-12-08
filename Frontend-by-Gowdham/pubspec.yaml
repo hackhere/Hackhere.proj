@@ -13,6 +13,11 @@ dependencies:
   intl: ^0.20.3
   http: ^1.6.0
   shared_preferences: ^2.5.6
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  url_launcher: ^6.3.3
+  model_viewer_plus: ^1.10.0
+  panorama_viewer: ^3.0.0
 
 dev_dependencies:
   flutter_test:

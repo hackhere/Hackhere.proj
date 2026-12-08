@@ -11,6 +11,7 @@ Future<void> pumpSearch(
   WidgetTester tester,
   Future<List<Hotel>> Function(HotelSearchQuery) onSearch, {
   Size size = const Size(393, 852),
+  void Function(List<Hotel>, HotelSearchQuery)? onShowMap,
 }) async {
   tester.view
     ..physicalSize = size
@@ -21,6 +22,7 @@ Future<void> pumpSearch(
       SearchScreen(
         onSearch: onSearch,
         onViewHotel: (_, _) {},
+        onShowMap: onShowMap ?? (_, _) {},
         onHome: () {},
         onAiChat: () {},
         onOpenPage: (_) {},
@@ -41,6 +43,42 @@ void main() {
       expect(find.text('8 stays in all destinations'), findsOneWidget);
     });
   }
+
+  testWidgets('Map opens the results on screen', (tester) async {
+    List<Hotel>? mapped;
+    HotelSearchQuery? mappedQuery;
+    await pumpSearch(
+      tester,
+      SampleHotels.search,
+      onShowMap: (hotels, query) {
+        mapped = hotels;
+        mappedQuery = query;
+      },
+    );
+    await tester.enterText(find.byType(TextField), 'Goa');
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Map'));
+    expect(mapped!.map((hotel) => hotel.city).toSet(), {'Goa'});
+    expect(mapped, hasLength(2));
+    expect(mappedQuery!.destination, 'Goa');
+  });
+
+  testWidgets('Map is off when nothing was found', (tester) async {
+    var opened = false;
+    await pumpSearch(
+      tester,
+      (_) async => const <Hotel>[],
+      onShowMap: (_, _) => opened = true,
+    );
+    final button = find.ancestor(
+      of: find.text('Map'),
+      matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
+    );
+    expect(tester.widget<ButtonStyleButton>(button).enabled, isFalse);
+    await tester.tap(find.text('Map'), warnIfMissed: false);
+    expect(opened, isFalse);
+  });
 
   testWidgets('typing a destination searches for it', (tester) async {
     HotelSearchQuery? last;

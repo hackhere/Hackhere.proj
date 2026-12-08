@@ -83,12 +83,17 @@ class ApiClient {
             ? 'http_${response.statusCode}'
             : ApiException.badResponse,
         status: response.statusCode,
+        requestId: response.headers['x-request-id'],
       );
     }
 
     if (response.statusCode >= 400) {
       if (response.statusCode == 401 && token != null) onUnauthorized?.call();
-      throw ApiException.fromResponse(response.statusCode, json);
+      throw ApiException.fromResponse(
+        response.statusCode,
+        json,
+        requestId: response.headers['x-request-id'],
+      );
     }
     if (json is! Map<String, dynamic>) {
       throw ApiException(ApiException.badResponse, status: response.statusCode);

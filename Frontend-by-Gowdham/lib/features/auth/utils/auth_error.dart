@@ -13,6 +13,12 @@ String authErrorMessage(
       "The account service isn't connected yet, so you can't $action here "
           'for now.',
     'invalid_credentials' => 'Wrong email, phone number or password.',
+    // Contract v0.5, section 6.1: deleting an account with a paid stay ahead.
+    'has_active_bookings' =>
+      'You have a paid stay coming up. Cancel your upcoming bookings first, '
+          'then delete your account.',
+    // Section 6.3: a request body over 1 MB.
+    'request_too_large' => 'That was too much to send. Shorten it and retry.',
     'too_many_attempts' =>
       'Too many tries. Wait ${_wait(error.retryAfter)} and try again.',
     ApiException.network ||

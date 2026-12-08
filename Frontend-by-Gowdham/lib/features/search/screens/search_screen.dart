@@ -23,6 +23,7 @@ class SearchScreen extends StatefulWidget {
     super.key,
     required this.onSearch,
     required this.onViewHotel,
+    required this.onShowMap,
     required this.onHome,
     required this.onAiChat,
     required this.onOpenPage,
@@ -38,6 +39,10 @@ class SearchScreen extends StatefulWidget {
 
   /// Called with the hotel and the dates and guests it was searched for.
   final void Function(Hotel hotel, HotelSearchQuery query) onViewHotel;
+
+  /// The Map button: called with the results on screen, in their order, and
+  /// the query that found them.
+  final void Function(List<Hotel> hotels, HotelSearchQuery query) onShowMap;
 
   /// The Home and AI Chat buttons in the bottom bar.
   final VoidCallback onHome;
@@ -298,6 +303,10 @@ class _SearchScreenState extends State<SearchScreen> {
           // Desktop has the filters beside the results instead.
           activeFilters: wide ? null : _filters.activeCount,
           onOpenFilters: _openFilterSheet,
+          // Nothing to map while loading, after an error, or with no results.
+          onShowMap: _loading || _failed || _results.isEmpty
+              ? null
+              : () => widget.onShowMap(_results, query),
         ),
         const SizedBox(height: 16),
         body,
