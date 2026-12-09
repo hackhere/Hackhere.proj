@@ -34,6 +34,7 @@ from app.features.hotel_details.repository import (
     InMemoryCatalogue,
     PhotoRecord,
     RoomType,
+    RoomUnit,
 )
 from app.features.notifications.repository import MemoryNotifications
 from app.features.room_booking.cancellation import Policy
@@ -121,6 +122,7 @@ def catalogue_hotels() -> list[HotelRecord]:
         review_count=2000,
         amenities=(Amenity.POOL, Amenity.BEACH_ACCESS, Amenity.WIFI),
         policies=("Government photo ID required at check-in.",),
+        floors=2,
         rooms=(
             room(
                 "rm_cliff_double",
@@ -130,6 +132,7 @@ def catalogue_hotels() -> list[HotelRecord]:
                 weekend_price_paise=1_200_000,
                 free_cancellation_hours=48,
                 description="Balcony facing the sea.",
+                units=(RoomUnit("101", 1), RoomUnit("201", 2)),
             ),
             room(
                 "rm_cliff_villa",

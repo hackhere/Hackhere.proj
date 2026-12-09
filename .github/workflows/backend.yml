@@ -57,9 +57,10 @@ jobs:
           node-version: "22"
       - run: npm install --global firebase-tools@14
       - run: uv sync --frozen
-      # A demo-* project needs no Google account: the emulators never reach Google.
+      # A demo-* project needs no Google account: the emulators never reach Google. Use
+      # the same project as local runs: password login goes to the emulator's own project.
       - run: >
-          firebase emulators:exec --only firestore,auth --project demo-travel-verse-tests
+          firebase emulators:exec --only firestore,auth --project demo-travel-verse
           "uv run pytest -q"
 
   image:

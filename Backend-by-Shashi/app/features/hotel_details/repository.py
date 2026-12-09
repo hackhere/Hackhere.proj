@@ -29,6 +29,14 @@ class PhotoRecord:
 
 
 @dataclass(frozen=True)
+class RoomUnit:
+    """One room as numbered on its door. Floor 1 is the first floor above the lobby."""
+
+    number: str
+    floor: int
+
+
+@dataclass(frozen=True)
 class RoomType:
     id: str
     name: str
@@ -45,6 +53,9 @@ class RoomType:
     free_cancellation_hours: int = 24
     late_cancellation_nights: int = 1
     photos: tuple[PhotoRecord, ...] = ()
+    # Its rooms, when the hotel has numbered them; guests can then pick one. Empty for
+    # rooms not on floors (cottages, villas) and hotels that assign rooms themselves.
+    units: tuple[RoomUnit, ...] = ()
     # Rooms taken on a night: booked, plus held for a booking awaiting payment.
     booked: Mapping[date, int] = field(default_factory=dict)
     # Nights with no rooms for sale.
@@ -80,6 +91,8 @@ class HotelRecord:
     # Approved tours (M11): a 360° photo, a 3D model.
     has_360: bool = False
     has_3d: bool = False
+    # Floors with rooms, not counting the lobby; None when rooms aren't numbered.
+    floors: int | None = None
 
     @property
     def listed(self) -> bool:

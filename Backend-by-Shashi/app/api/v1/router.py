@@ -13,6 +13,8 @@ from app.features.offers.router import router as offers_router
 from app.features.payments.router import dev_router as dev_payments_router
 from app.features.payments.router import internal_router
 from app.features.payments.router import router as payments_router
+from app.features.reviews.router import admin_router as reviews_admin_router
+from app.features.reviews.router import router as reviews_router
 from app.features.room_booking.router import quotes_router
 from app.features.room_booking.router import router as room_booking_router
 from app.features.suppliers.router import router as supplier_router
@@ -28,6 +30,7 @@ api_router.include_router(location_preferences_router, tags=["homepage"])
 api_router.include_router(offers_router, tags=["homepage"])
 api_router.include_router(hotel_details_router, tags=["hotel-details"])
 api_router.include_router(tours_router, tags=["tours"])
+api_router.include_router(reviews_router, tags=["reviews"])
 api_router.include_router(quotes_router, tags=["bookings"])
 api_router.include_router(room_booking_router, tags=["bookings"])
 api_router.include_router(payments_router, tags=["payments"])
@@ -38,6 +41,7 @@ api_router.include_router(wishlist_router, tags=["wishlist"])
 api_router.include_router(notifications_router, tags=["notifications"])
 api_router.include_router(supplier_router, tags=["supplier-portal"])
 api_router.include_router(admin_router, tags=["admin-portal"])
+api_router.include_router(reviews_admin_router, tags=["admin-portal"])
 api_router.include_router(health.router, tags=["health"])
 api_router.include_router(internal_router)
 if settings.app_env != "production":

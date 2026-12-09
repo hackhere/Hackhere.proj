@@ -1,5 +1,5 @@
 {
-  "_note": "Made-up demo hotels for development. Names, ratings and prices are not real. Pictures are generated placeholders.",
+  "_note": "Made-up demo hotels for development. Names, ratings and prices are not real. Pictures are generated placeholders. Room numbers are invented too.",
   "hotels": [
     {
       "id": "htl_cubbon_leaf",
@@ -47,7 +47,57 @@
             }
           ],
           "weekend_price_paise": 580000,
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            },
+            {
+              "number": "203",
+              "floor": 2
+            },
+            {
+              "number": "204",
+              "floor": 2
+            },
+            {
+              "number": "205",
+              "floor": 2
+            },
+            {
+              "number": "206",
+              "floor": 2
+            }
+          ]
         },
         {
           "id": "rm_cubbon_leaf_family",
@@ -64,9 +114,28 @@
           ],
           "weekend_price_paise": 960000,
           "description": "Two connected rooms for families.",
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "301",
+              "floor": 3
+            },
+            {
+              "number": "302",
+              "floor": 3
+            },
+            {
+              "number": "303",
+              "floor": 3
+            },
+            {
+              "number": "304",
+              "floor": 3
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 3
     },
     {
       "id": "htl_brick_lane",
@@ -112,7 +181,49 @@
             }
           ],
           "weekend_price_paise": 360000,
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            },
+            {
+              "number": "203",
+              "floor": 2
+            },
+            {
+              "number": "204",
+              "floor": 2
+            }
+          ]
         },
         {
           "id": "rm_brick_lane_twin",
@@ -127,9 +238,36 @@
               "image": "demo/rm_brick_lane_twin.png"
             }
           ],
-          "weekend_price_paise": 380000
+          "weekend_price_paise": 380000,
+          "units": [
+            {
+              "number": "301",
+              "floor": 3
+            },
+            {
+              "number": "302",
+              "floor": 3
+            },
+            {
+              "number": "303",
+              "floor": 3
+            },
+            {
+              "number": "304",
+              "floor": 3
+            },
+            {
+              "number": "305",
+              "floor": 3
+            },
+            {
+              "number": "306",
+              "floor": 3
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 3
     },
     {
       "id": "htl_orbit_whitefield",
@@ -178,7 +316,69 @@
             }
           ],
           "description": "Kitchenette and work desk.",
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            },
+            {
+              "number": "203",
+              "floor": 2
+            },
+            {
+              "number": "204",
+              "floor": 2
+            },
+            {
+              "number": "205",
+              "floor": 2
+            },
+            {
+              "number": "206",
+              "floor": 2
+            },
+            {
+              "number": "301",
+              "floor": 3
+            },
+            {
+              "number": "302",
+              "floor": 3
+            },
+            {
+              "number": "303",
+              "floor": 3
+            }
+          ]
         },
         {
           "id": "rm_orbit_two_bed",
@@ -193,9 +393,32 @@
               "image": "demo/rm_orbit_two_bed.png"
             }
           ],
-          "free_cancellation_hours": 48
+          "free_cancellation_hours": 48,
+          "units": [
+            {
+              "number": "401",
+              "floor": 4
+            },
+            {
+              "number": "402",
+              "floor": 4
+            },
+            {
+              "number": "403",
+              "floor": 4
+            },
+            {
+              "number": "404",
+              "floor": 4
+            },
+            {
+              "number": "405",
+              "floor": 4
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 4
     },
     {
       "id": "htl_tidewater_marina",
@@ -244,7 +467,49 @@
             }
           ],
           "weekend_price_paise": 760000,
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            },
+            {
+              "number": "203",
+              "floor": 2
+            },
+            {
+              "number": "204",
+              "floor": 2
+            }
+          ]
         },
         {
           "id": "rm_tidewater_city",
@@ -260,9 +525,60 @@
             }
           ],
           "weekend_price_paise": 600000,
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "301",
+              "floor": 3
+            },
+            {
+              "number": "302",
+              "floor": 3
+            },
+            {
+              "number": "303",
+              "floor": 3
+            },
+            {
+              "number": "304",
+              "floor": 3
+            },
+            {
+              "number": "305",
+              "floor": 3
+            },
+            {
+              "number": "306",
+              "floor": 3
+            },
+            {
+              "number": "401",
+              "floor": 4
+            },
+            {
+              "number": "402",
+              "floor": 4
+            },
+            {
+              "number": "403",
+              "floor": 4
+            },
+            {
+              "number": "404",
+              "floor": 4
+            },
+            {
+              "number": "405",
+              "floor": 4
+            },
+            {
+              "number": "406",
+              "floor": 4
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 4
     },
     {
       "id": "htl_verandah_mylapore",
@@ -307,7 +623,41 @@
             }
           ],
           "weekend_price_paise": 460000,
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            }
+          ]
         },
         {
           "id": "rm_verandah_courtyard",
@@ -323,9 +673,24 @@
             }
           ],
           "weekend_price_paise": 680000,
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "301",
+              "floor": 3
+            },
+            {
+              "number": "302",
+              "floor": 3
+            },
+            {
+              "number": "303",
+              "floor": 3
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 3
     },
     {
       "id": "htl_glasshouse_omr",
@@ -371,7 +736,89 @@
               "image": "demo/rm_glasshouse_business.png"
             }
           ],
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            },
+            {
+              "number": "203",
+              "floor": 2
+            },
+            {
+              "number": "204",
+              "floor": 2
+            },
+            {
+              "number": "205",
+              "floor": 2
+            },
+            {
+              "number": "206",
+              "floor": 2
+            },
+            {
+              "number": "301",
+              "floor": 3
+            },
+            {
+              "number": "302",
+              "floor": 3
+            },
+            {
+              "number": "303",
+              "floor": 3
+            },
+            {
+              "number": "304",
+              "floor": 3
+            },
+            {
+              "number": "305",
+              "floor": 3
+            },
+            {
+              "number": "306",
+              "floor": 3
+            },
+            {
+              "number": "401",
+              "floor": 4
+            },
+            {
+              "number": "402",
+              "floor": 4
+            }
+          ]
         },
         {
           "id": "rm_glasshouse_exec",
@@ -385,9 +832,36 @@
             {
               "image": "demo/rm_glasshouse_exec.png"
             }
+          ],
+          "units": [
+            {
+              "number": "501",
+              "floor": 5
+            },
+            {
+              "number": "502",
+              "floor": 5
+            },
+            {
+              "number": "503",
+              "floor": 5
+            },
+            {
+              "number": "504",
+              "floor": 5
+            },
+            {
+              "number": "505",
+              "floor": 5
+            },
+            {
+              "number": "506",
+              "floor": 5
+            }
           ]
         }
-      ]
+      ],
+      "floors": 5
     },
     {
       "id": "htl_banyan_court",
@@ -434,7 +908,49 @@
             }
           ],
           "weekend_price_paise": 420000,
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            },
+            {
+              "number": "203",
+              "floor": 2
+            },
+            {
+              "number": "204",
+              "floor": 2
+            }
+          ]
         },
         {
           "id": "rm_banyan_family",
@@ -450,9 +966,28 @@
             }
           ],
           "weekend_price_paise": 600000,
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "301",
+              "floor": 3
+            },
+            {
+              "number": "302",
+              "floor": 3
+            },
+            {
+              "number": "303",
+              "floor": 3
+            },
+            {
+              "number": "304",
+              "floor": 3
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 3
     },
     {
       "id": "htl_loom_house",
@@ -496,7 +1031,57 @@
               "image": "demo/rm_loom_standard.png"
             }
           ],
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            },
+            {
+              "number": "203",
+              "floor": 2
+            },
+            {
+              "number": "204",
+              "floor": 2
+            },
+            {
+              "number": "205",
+              "floor": 2
+            },
+            {
+              "number": "206",
+              "floor": 2
+            }
+          ]
         },
         {
           "id": "rm_loom_twin",
@@ -511,9 +1096,44 @@
               "image": "demo/rm_loom_twin.png"
             }
           ],
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "301",
+              "floor": 3
+            },
+            {
+              "number": "302",
+              "floor": 3
+            },
+            {
+              "number": "303",
+              "floor": 3
+            },
+            {
+              "number": "304",
+              "floor": 3
+            },
+            {
+              "number": "305",
+              "floor": 3
+            },
+            {
+              "number": "306",
+              "floor": 3
+            },
+            {
+              "number": "401",
+              "floor": 4
+            },
+            {
+              "number": "402",
+              "floor": 4
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 4
     },
     {
       "id": "htl_siruvani_retreat",
@@ -577,9 +1197,44 @@
             }
           ],
           "weekend_price_paise": 720000,
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 2
     },
     {
       "id": "htl_palmera_cliff",
@@ -629,7 +1284,41 @@
           ],
           "weekend_price_paise": 1290000,
           "description": "Balcony facing the sea.",
-          "free_cancellation_hours": 48
+          "free_cancellation_hours": 48,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            }
+          ]
         },
         {
           "id": "rm_palmera_villa",
@@ -647,7 +1336,8 @@
           "weekend_price_paise": 2200000,
           "free_cancellation_hours": 48
         }
-      ]
+      ],
+      "floors": 2
     },
     {
       "id": "htl_sandbar_bay",
@@ -756,7 +1446,33 @@
             }
           ],
           "weekend_price_paise": 640000,
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            }
+          ]
         },
         {
           "id": "rm_blue_door_balcony",
@@ -771,9 +1487,20 @@
               "image": "demo/rm_blue_door_balcony.png"
             }
           ],
-          "weekend_price_paise": 890000
+          "weekend_price_paise": 890000,
+          "units": [
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 2
     },
     {
       "id": "htl_jubilee_terrace",
@@ -821,7 +1548,65 @@
               "image": "demo/rm_jubilee_premier.png"
             }
           ],
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            },
+            {
+              "number": "203",
+              "floor": 2
+            },
+            {
+              "number": "204",
+              "floor": 2
+            },
+            {
+              "number": "205",
+              "floor": 2
+            },
+            {
+              "number": "206",
+              "floor": 2
+            },
+            {
+              "number": "301",
+              "floor": 3
+            },
+            {
+              "number": "302",
+              "floor": 3
+            }
+          ]
         },
         {
           "id": "rm_jubilee_suite",
@@ -836,9 +1621,28 @@
               "image": "demo/rm_jubilee_suite.png"
             }
           ],
-          "free_cancellation_hours": 48
+          "free_cancellation_hours": 48,
+          "units": [
+            {
+              "number": "401",
+              "floor": 4
+            },
+            {
+              "number": "402",
+              "floor": 4
+            },
+            {
+              "number": "403",
+              "floor": 4
+            },
+            {
+              "number": "404",
+              "floor": 4
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 4
     },
     {
       "id": "htl_skyline_hitec",
@@ -884,7 +1688,89 @@
               "image": "demo/rm_skyline_studio.png"
             }
           ],
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            },
+            {
+              "number": "203",
+              "floor": 2
+            },
+            {
+              "number": "204",
+              "floor": 2
+            },
+            {
+              "number": "205",
+              "floor": 2
+            },
+            {
+              "number": "206",
+              "floor": 2
+            },
+            {
+              "number": "301",
+              "floor": 3
+            },
+            {
+              "number": "302",
+              "floor": 3
+            },
+            {
+              "number": "303",
+              "floor": 3
+            },
+            {
+              "number": "304",
+              "floor": 3
+            },
+            {
+              "number": "305",
+              "floor": 3
+            },
+            {
+              "number": "306",
+              "floor": 3
+            },
+            {
+              "number": "401",
+              "floor": 4
+            },
+            {
+              "number": "402",
+              "floor": 4
+            }
+          ]
         },
         {
           "id": "rm_skyline_suite",
@@ -899,9 +1785,44 @@
               "image": "demo/rm_skyline_suite.png"
             }
           ],
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "501",
+              "floor": 5
+            },
+            {
+              "number": "502",
+              "floor": 5
+            },
+            {
+              "number": "503",
+              "floor": 5
+            },
+            {
+              "number": "504",
+              "floor": 5
+            },
+            {
+              "number": "505",
+              "floor": 5
+            },
+            {
+              "number": "506",
+              "floor": 5
+            },
+            {
+              "number": "601",
+              "floor": 6
+            },
+            {
+              "number": "602",
+              "floor": 6
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 6
     },
     {
       "id": "htl_lantern_inn",
@@ -945,7 +1866,49 @@
               "image": "demo/rm_lantern_standard.png"
             }
           ],
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "101",
+              "floor": 1
+            },
+            {
+              "number": "102",
+              "floor": 1
+            },
+            {
+              "number": "103",
+              "floor": 1
+            },
+            {
+              "number": "104",
+              "floor": 1
+            },
+            {
+              "number": "105",
+              "floor": 1
+            },
+            {
+              "number": "106",
+              "floor": 1
+            },
+            {
+              "number": "201",
+              "floor": 2
+            },
+            {
+              "number": "202",
+              "floor": 2
+            },
+            {
+              "number": "203",
+              "floor": 2
+            },
+            {
+              "number": "204",
+              "floor": 2
+            }
+          ]
         },
         {
           "id": "rm_lantern_family",
@@ -960,9 +1923,28 @@
               "image": "demo/rm_lantern_family.png"
             }
           ],
-          "free_cancellation_hours": 24
+          "free_cancellation_hours": 24,
+          "units": [
+            {
+              "number": "301",
+              "floor": 3
+            },
+            {
+              "number": "302",
+              "floor": 3
+            },
+            {
+              "number": "303",
+              "floor": 3
+            },
+            {
+              "number": "304",
+              "floor": 3
+            }
+          ]
         }
-      ]
+      ],
+      "floors": 3
     }
   ]
 }

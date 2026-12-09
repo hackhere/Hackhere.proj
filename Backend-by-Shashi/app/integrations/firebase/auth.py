@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 COUNTRY_CODE = "+91"
 REQUEST_TIMEOUT_SECONDS = 10.0
+TOKEN_CLOCK_SKEW_SECONDS = 10
 # Firebase doesn't say how long to wait after TOO_MANY_ATTEMPTS_TRY_LATER.
 RETRY_AFTER_SECONDS = 60
 
@@ -226,7 +227,14 @@ class FirebaseIdentity:
     async def verify(self, access_token: str) -> TokenOwner:
         try:
             # check_revoked: a deleted, disabled or signed-out account's tokens fail.
-            claims = await self._admin(auth.verify_id_token, access_token, check_revoked=True)
+            # clock_skew_seconds: a computer whose clock runs a few seconds behind
+            # Google's would otherwise refuse a token that was just issued.
+            claims = await self._admin(
+                auth.verify_id_token,
+                access_token,
+                check_revoked=True,
+                clock_skew_seconds=TOKEN_CLOCK_SKEW_SECONDS,
+            )
         except (auth.InvalidIdTokenError, auth.UserDisabledError, auth.UserNotFoundError) as exc:
             raise InvalidToken from exc
         roles = claims.get("roles", [])

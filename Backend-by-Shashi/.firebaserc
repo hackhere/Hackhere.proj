@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-travel-verse"
+    "default": "demo-travel-verse",
+    "live": "travelverse-221101"
   }
 }

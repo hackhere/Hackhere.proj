@@ -56,3 +56,34 @@ class HotelDetails(Hotel):
 
 class HotelDetailsResponse(ApiModel):
     hotel: HotelDetails
+
+
+# The floor plan for picking a room (GET /hotels/{id}/rooms/{roomId}/layout)
+
+
+class RoomUnitOut(ApiModel):
+    # As on the door.
+    number: str
+    # False when the room type can't take the stay, or someone picked this room.
+    available: bool
+
+
+class RoomFloor(ApiModel):
+    # 1 is the first floor above the lobby.
+    number: int
+    rooms: list[RoomUnitOut]
+
+
+class RoomLayout(ApiModel):
+    hotel_id: str
+    hotel_name: str
+    # The room type, priced as on the details page (for the stay, if one was sent).
+    room: Room
+    # Floors with rooms in the building, not counting the lobby.
+    floor_count: int
+    # Only floors with this room type, lowest first.
+    floors: list[RoomFloor]
+
+
+class RoomLayoutResponse(ApiModel):
+    layout: RoomLayout

@@ -69,6 +69,11 @@ def empty_night(hotel_id: str, room_id: str, night: date) -> Data:
     }
 
 
+def units_taken(nights: list[Data]) -> set[str]:
+    """Rooms picked by number (a night's `units`) on any of these nights."""
+    return {str(unit) for night in nights for unit in night.get("units") or ()}
+
+
 def hotel_doc(hotel: HotelRecord) -> Data:
     doc: Data = _HOTEL.dump_python(hotel, mode="json", exclude={"rooms"})
     return doc

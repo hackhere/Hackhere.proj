@@ -9,12 +9,13 @@ import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response  # what TestClient returns
 
+from app.core.documents import MemoryDocuments
 from app.core.errors import ApiError
 from app.core.rate_limit import Limit, RateLimiter
 from app.deps import get_chat_limiter, get_chat_model
 from app.features.ai_assistant.planner import format_rupees
 from app.features.ai_assistant.schemas import ChatMessage
-from app.features.ai_assistant.service import ChatService, plain_text
+from app.features.ai_assistant.service import MAX_TOOL_ROUNDS, ChatService, plain_text
 from app.features.hotel_details.service import CatalogueService
 from app.integrations.ai.provider import (
     AiProviderError,
@@ -214,7 +215,9 @@ def tool_turn(*calls: tuple[str, dict[str, Any]]) -> ModelTurn:
 
 
 def service(model: FakeModel | None, deadline: float = 5.0) -> ChatService:
-    return ChatService(CatalogueService(make_catalogue(), BASE_URL), TODAY, model, deadline)
+    return ChatService(
+        CatalogueService(make_catalogue(), BASE_URL), MemoryDocuments(), TODAY, model, deadline
+    )
 
 
 def messages(*texts: str) -> list[ChatMessage]:
@@ -244,8 +247,15 @@ async def test_claude_searches_then_answers_with_checked_cards() -> None:
 
     first = model.requests[0]
     assert "Monday, 7 December 2026" in first["system"][1]
-    assert "Bangalore, Goa" in first["system"][1]
-    assert [t.name for t in first["tools"]] == ["search_hotels", "get_hotel_details"]
+    cities = "Bangalore: 1 hotel, from ₹3,001 to ₹3,001 a night\nGoa: 2 hotels"
+    assert cities in first["system"][1]
+    assert [t.name for t in first["tools"]] == [
+        "search_hotels",
+        "get_hotel_details",
+        "get_hotel_reviews",
+        "list_offers",
+        "price_stay",
+    ]
 
     [result] = tool_results(model, 1)
     assert (result.call_id, result.name, result.is_error) == ("tu_0", "search_hotels", False)
@@ -331,7 +341,7 @@ async def test_refusal_gets_a_polite_reply() -> None:
         [ModelTurn(Stop.DONE, "not json")],
         [ModelTurn(Stop.DONE, json.dumps({"text": "  ", "hotelIds": []}))],
         [ModelTurn(Stop.CUT_OFF, "")],
-        [tool_turn(("search_hotels", {}))] * 5,
+        [tool_turn(("search_hotels", {}))] * (MAX_TOOL_ROUNDS + 1),
     ],
 )
 async def test_falls_back_to_the_planner(turns: list[ModelTurn | Exception]) -> None:

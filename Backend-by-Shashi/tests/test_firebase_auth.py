@@ -248,8 +248,10 @@ async def test_update_and_delete(monkeypatch: pytest.MonkeyPatch) -> None:
 async def test_verify_checks_revocation(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[dict[str, Any]] = []
 
-    def verify_id_token(token: str, app: Any, check_revoked: bool) -> dict[str, Any]:
-        calls.append({"token": token, "check_revoked": check_revoked})
+    def verify_id_token(
+        token: str, app: Any, check_revoked: bool, clock_skew_seconds: int
+    ) -> dict[str, Any]:
+        calls.append({"token": token, "check_revoked": check_revoked, "skew": clock_skew_seconds})
         if token == "revoked":
             raise auth.RevokedIdTokenError("revoked")
         if token == "deleted":
@@ -261,6 +263,8 @@ async def test_verify_checks_revocation(monkeypatch: pytest.MonkeyPatch) -> None
     owner = await identity.verify("good")
     assert (owner.uid, owner.email, owner.roles) == ("uid1", "asha@example.com", ["user", "7"])
     assert calls[0]["check_revoked"] is True
+    # A few seconds' tolerance for a computer clock running behind Google's.
+    assert calls[0]["skew"] == 10
     for token in ("revoked", "deleted"):
         with pytest.raises(InvalidToken):
             await identity.verify(token)

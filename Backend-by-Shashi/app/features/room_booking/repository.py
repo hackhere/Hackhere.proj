@@ -8,7 +8,9 @@
 Rooms are counted on the catalogue's `nights` documents (`booked` and `held`, see
 `hotel_details/catalogue_store.py`). Every change to those counts happens here, in a
 transaction with the booking's own change, so each hold, confirmation and release
-counts exactly once and no night is ever sold beyond its rooms.
+counts exactly once and no night is ever sold beyond its rooms. A room the guest
+picked by number is listed in the night's `units` the same way, so no two bookings
+get the same room on the same night.
 """
 
 import hashlib
@@ -23,6 +25,7 @@ from app.features.hotel_details.catalogue_store import (
     hotel_path,
     night_path,
     room_path,
+    units_taken,
 )
 from app.features.offers.repository import offer_path, use_path
 from app.features.room_booking.cancellation import Policy
@@ -73,6 +76,8 @@ class QuoteRecord:
     created_at: datetime
     expires_at: datetime
     booking_id: str | None = None
+    # The room the guest picked on the floor plan; None lets the hotel assign it.
+    room_number: str | None = None
 
 
 @dataclass(frozen=True)
@@ -120,6 +125,8 @@ class BookingRecord:
     refund_id: str | None = None
     cancelled_at: datetime | None = None
     history: tuple[Change, ...] = field(default=())
+    # The room picked on the floor plan (one of `rooms`; the hotel assigns the rest).
+    room_number: str | None = None
 
     @property
     def total_paise(self) -> int:
@@ -179,6 +186,10 @@ class KeyReused(BookingError):
 
 class SoldOut(BookingError):
     pass
+
+
+class RoomNumberTaken(BookingError):
+    """The room picked by number was taken for one of the nights."""
 
 
 class NotBookable(BookingError):
@@ -287,14 +298,27 @@ def _all_free(nights: _Nights, room: Data, rooms: int) -> bool:
     return True
 
 
-def _shift(tx: Tx, nights: _Nights, *, held: int = 0, booked: int = 0) -> None:
+def _shift(
+    tx: Tx,
+    nights: _Nights,
+    *,
+    held: int = 0,
+    booked: int = 0,
+    take: str | None = None,
+    give_back: str | None = None,
+) -> None:
+    """Changes each night's room counts, and takes or gives back a room by number."""
     for path, night in zip(nights.paths, nights.data, strict=True):
+        units = [str(u) for u in night.get("units") or () if str(u) != give_back]
+        if take is not None and take not in units:
+            units.append(take)
         tx.set(
             path,
             night
             | {
                 "held": max(int(night.get("held") or 0) + held, 0),
                 "booked": max(int(night.get("booked") or 0) + booked, 0),
+                "units": sorted(units),
             },
         )
 
@@ -377,6 +401,7 @@ async def create_booking(
             org_id=hotel.get("org_id"),
             pay_by=now + hold,
             history=(Change(now, BookingState.PENDING_PAYMENT, "Rooms held for payment."),),
+            room_number=quote.room_number,
         )
         nights = await _read_nights(tx, booking)
         code = quote.price.offer_code
@@ -385,6 +410,8 @@ async def create_booking(
 
         if not _all_free(nights, room, booking.rooms):
             raise SoldOut()
+        if booking.room_number is not None and booking.room_number in units_taken(nights.data):
+            raise RoomNumberTaken()
         if code:
             if offer is None or not offer.get("active"):
                 raise OfferUsedUp()
@@ -397,7 +424,7 @@ async def create_booking(
             tx.merge(offer_path(code), {"used": used + 1})
             tx.set(use_path(code, uid), {"count": count + 1})
 
-        _shift(tx, nights, held=booking.rooms)
+        _shift(tx, nights, held=booking.rooms, take=booking.room_number)
         tx.set(booking_path(booking.id), dump(booking))
         tx.set(f"bookingRefs/{reference}", {"booking_id": booking.id})
         tx.merge(quote_path(quote.id), {"booking_id": booking.id})
@@ -447,17 +474,21 @@ async def settle_payment(
             offer = await tx.get(offer_path(code)) if code else None
             user_uses = await tx.get(use_path(code, booking.uid)) if code else None
             if room is not None and _all_free(nights, room, booking.rooms):
-                _shift(tx, nights, booked=booking.rooms)
+                # The room picked by number may have gone meanwhile: the hotel then
+                # assigns another of the same type.
+                number = booking.room_number
+                if number is not None and number in units_taken(nights.data):
+                    number = None
+                _shift(tx, nights, booked=booking.rooms, take=number)
                 if code and offer is not None:  # honour the code it was quoted with
                     tx.merge(offer_path(code), {"used": int(offer.get("used") or 0) + 1})
                     count = int((user_uses or {}).get("count") or 0)
                     tx.set(use_path(code, booking.uid), {"count": count + 1})
+                note = "Paid after the hold ended; rooms taken again."
+                if number != booking.room_number:
+                    note += f" Room {booking.room_number} was taken; the hotel assigns one."
                 booking = booking.moved(
-                    BookingState.CONFIRMED,
-                    now,
-                    "Paid after the hold ended; rooms taken again.",
-                    pay_by=None,
-                    **paid,
+                    BookingState.CONFIRMED, now, note, pay_by=None, room_number=number, **paid
                 )
                 result = Settled.CONFIRMED
             else:
@@ -496,7 +527,7 @@ async def release_hold(
         offer = await tx.get(offer_path(code)) if code else None
         user_uses = await tx.get(use_path(code, booking.uid)) if code else None
 
-        _shift(tx, nights, held=-booking.rooms)
+        _shift(tx, nights, held=-booking.rooms, give_back=booking.room_number)
         if code and offer is not None:
             tx.merge(offer_path(code), {"used": max(int(offer.get("used") or 0) - 1, 0)})
             count = int((user_uses or {}).get("count") or 0)
@@ -523,7 +554,7 @@ async def cancel_paid(
         if refund_paise > booking.paid_paise - booking.refund_paise:
             raise ValueError("A refund can't exceed what was paid.")
         nights = await _read_nights(tx, booking)
-        _shift(tx, nights, booked=-booking.rooms)
+        _shift(tx, nights, booked=-booking.rooms, give_back=booking.room_number)
         booking = booking.moved(
             BookingState.CANCELLED,
             now,

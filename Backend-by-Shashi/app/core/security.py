@@ -58,7 +58,8 @@ async def get_current_user(
     try:
         owner = await identity.verify(credentials.credentials)
     except InvalidToken as exc:
-        logger.info("login_token_rejected")
+        # Firebase's reason (expired, revoked, clock ahead…) without the token itself.
+        logger.info("login_token_rejected", extra={"reason": str(exc.__cause__ or exc)[:200]})
         raise _unauthorized("The login token is invalid or has expired.") from exc
     except IdentityUnavailable as exc:
         raise ApiError(503, "service_unavailable", "Accounts are unavailable right now.") from exc

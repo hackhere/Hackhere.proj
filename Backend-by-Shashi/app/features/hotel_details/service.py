@@ -21,6 +21,9 @@ from app.features.hotel_details.schemas import (
     Location,
     Photo,
     Room,
+    RoomFloor,
+    RoomLayout,
+    RoomUnitOut,
 )
 from app.features.room_booking.cancellation import Policy, policy_text
 from app.schemas.common import AMENITY_ORDER, Hotel, HotelSuggestion
@@ -202,25 +205,50 @@ class CatalogueService:
             policies=list(hotel.policies),
             has360=hotel.has_360,
             has3d=hotel.has_3d,
-            rooms=[
-                Room(
-                    id=p.room.id,
-                    name=p.room.name,
-                    description=p.room.description,
-                    max_guests=p.room.max_guests,
-                    beds=p.room.beds,
-                    photos=self._photos(p.room.photos),
-                    price_per_night=p.price_per_night,
-                    availability=p.availability,
-                    refundable=p.room.refundable,
-                    cancellation_policy=policy_text(
-                        Policy(
-                            p.room.refundable,
-                            p.room.free_cancellation_hours,
-                            p.room.late_cancellation_nights,
-                        )
-                    ),
+            rooms=[self.to_room(p) for p in rooms],
+        )
+
+    def to_room(self, p: RoomPrice) -> Room:
+        return Room(
+            id=p.room.id,
+            name=p.room.name,
+            description=p.room.description,
+            max_guests=p.room.max_guests,
+            beds=p.room.beds,
+            photos=self._photos(p.room.photos),
+            price_per_night=p.price_per_night,
+            availability=p.availability,
+            refundable=p.room.refundable,
+            cancellation_policy=policy_text(
+                Policy(
+                    p.room.refundable,
+                    p.room.free_cancellation_hours,
+                    p.room.late_cancellation_nights,
                 )
-                for p in rooms
-            ],
+            ),
+        )
+
+    def layout(self, hotel_id: str, room_id: str, stay: Stay | None, taken: set[str]) -> RoomLayout:
+        """Where one room type's numbered rooms are. With a stay, a room is free when
+        the type can take the stay and nobody picked that room for any of its nights;
+        `taken` lists those. Without one, every room shows as free."""
+        hotel = self.get_hotel(hotel_id)
+        room = next((r for r in hotel.rooms if r.id == room_id), None)
+        if room is None:
+            raise not_found("This hotel doesn't offer that room.")
+        if not room.units or hotel.floors is None:
+            raise not_found("This hotel assigns these rooms itself; there's no floor plan.")
+        priced = self.price_room(room, stay)
+        bookable = priced.availability in (None, Availability.AVAILABLE)
+        floors: dict[int, list[RoomUnitOut]] = {}
+        for unit in room.units:
+            floors.setdefault(unit.floor, []).append(
+                RoomUnitOut(number=unit.number, available=bookable and unit.number not in taken)
+            )
+        return RoomLayout(
+            hotel_id=hotel.id,
+            hotel_name=hotel.name,
+            room=self.to_room(priced),
+            floor_count=hotel.floors,
+            floors=[RoomFloor(number=n, rooms=floors[n]) for n in sorted(floors)],
         )

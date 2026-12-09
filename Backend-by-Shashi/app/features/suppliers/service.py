@@ -21,8 +21,9 @@ from app.features.hotel_details.catalogue_store import (
     night_path,
     room_doc,
     room_path,
+    units_taken,
 )
-from app.features.hotel_details.repository import HotelRecord, PhotoRecord, RoomType
+from app.features.hotel_details.repository import HotelRecord, PhotoRecord, RoomType, RoomUnit
 from app.features.hotel_details.service import CatalogueService, paise_to_rupees
 from app.features.staff.repository import OrgRecord, RegionRecord, regions
 from app.features.suppliers import repository as store
@@ -41,6 +42,7 @@ from app.features.suppliers.schemas import (
     PhotoIn,
     PhotoOut,
     RoomOut,
+    UnitIn,
 )
 from app.integrations.storage.files import FileStorage
 
@@ -91,10 +93,12 @@ def content_from_request(body: HotelContentIn, live_rooms: set[str]) -> HotelCon
                 free_cancellation_hours=room.free_cancellation_hours,
                 late_cancellation_nights=room.late_cancellation_nights,
                 photos=tuple(_photo_ref(p) for p in room.photos),
+                units=tuple(RoomUnit(u.number.upper(), u.floor) for u in room.units),
             )
         )
     if len({r.id for r in rooms}) != len(rooms):
         raise invalid_request("Each room type needs its own id.", field="rooms")
+    check_units(rooms, body.floors)
     return HotelContent(
         name=body.name,
         area=body.area,
@@ -109,7 +113,32 @@ def content_from_request(body: HotelContentIn, live_rooms: set[str]) -> HotelCon
         check_out_time=body.check_out_time,
         policies=tuple(body.policies),
         rooms=tuple(rooms),
+        floors=body.floors,
     )
+
+
+def check_units(rooms: Sequence[RoomContent], floors: int | None) -> None:
+    """Numbered rooms: one for each room of the type, each number once in the hotel, and
+    on a floor the building has."""
+    numbers = [u.number for r in rooms for u in r.units]
+    if not numbers:
+        return
+    if floors is None:
+        raise invalid_request("Say how many floors the building has.", field="floors")
+    for room in rooms:
+        if room.units and len(room.units) != room.total_rooms:
+            raise invalid_request(
+                f"{room.name} has {room.total_rooms} rooms but {len(room.units)} room numbers.",
+                field="rooms",
+            )
+        high = max((u.floor for u in room.units), default=0)
+        if high > floors:
+            raise invalid_request(
+                f"{room.name} has a room on floor {high}, above the top floor.", field="rooms"
+            )
+    repeated = sorted({n for n in numbers if numbers.count(n) > 1})
+    if repeated:
+        raise invalid_request(f"Room {repeated[0]} is listed twice.", field="rooms")
 
 
 def _photo_out(photo: PhotoRecord, catalogue: CatalogueService, links: dict[str, str]) -> PhotoOut:
@@ -169,9 +198,11 @@ async def content_out(
                 free_cancellation_hours=r.free_cancellation_hours,
                 late_cancellation_nights=r.late_cancellation_nights,
                 photos=[_photo_out(p, catalogue, links) for p in r.photos],
+                units=[UnitIn(number=u.number, floor=u.floor) for u in r.units],
             )
             for r in content.rooms
         ],
+        floors=content.floors,
     )
 
 
@@ -203,9 +234,11 @@ def content_from_hotel(hotel: HotelRecord) -> HotelContent:
                 free_cancellation_hours=r.free_cancellation_hours,
                 late_cancellation_nights=r.late_cancellation_nights,
                 photos=r.photos,
+                units=r.units,
             )
             for r in hotel.rooms
         ),
+        floors=hotel.floors,
     )
 
 
@@ -318,6 +351,13 @@ async def go_live(
                     "rooms_in_use", "A room type with bookings to come can't be removed."
                 )
             if room is not None:
+                kept_numbers = {u.number for u in room.units}
+                gone = sorted(units_taken([n for n in found if n is not None]) - kept_numbers)
+                if gone:
+                    raise conflict(
+                        "rooms_in_use",
+                        f"Room {gone[0]} of {room.name} is booked; keep its number.",
+                    )
                 for day, count in taken:
                     special = next((n for n in found if n is not None and n["date"] == day), None)
                     if special and special.get("rooms") is not None:
@@ -358,9 +398,11 @@ async def go_live(
                     free_cancellation_hours=r.free_cancellation_hours,
                     late_cancellation_nights=r.late_cancellation_nights,
                     photos=r.photos,
+                    units=r.units,
                 )
                 for r in content.rooms
             ),
+            floors=content.floors if any(r.units for r in content.rooms) else None,
             published=True,
             org_id=draft.org_id,
             suspended=bool(org and org.suspended),

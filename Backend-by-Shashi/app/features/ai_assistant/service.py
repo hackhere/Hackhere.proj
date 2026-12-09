@@ -1,10 +1,13 @@
 """AI chat: the prompt, the tools the model may call, and the checks on its answer.
 
-The model (Claude or Gemini) answers through two read-only tools over the same catalogue
-as search, so every price and detail it states comes from our data. Its final answer is
-JSON with the text and the hotel IDs to show as cards; cards are built here from the
-catalogue, and IDs that aren't listed hotels are dropped. If no model is set up, or it
-fails or takes too long, the offline planner answers instead.
+The model (Claude or Gemini) is a trip planner and hotel guide. It finds and compares
+hotels, plans trips day by day, answers questions about stays, and gives the full
+picture of a hotel the guest picks. Every hotel fact, price, review, tour and offer it
+states comes from read-only tools over our data; only general travel advice (sights,
+food, seasons) is its own. Its final answer is JSON with the text and the hotel IDs to
+show as cards; cards are built here from the catalogue, and IDs that aren't listed
+hotels are dropped. If no model is set up, or it fails or takes too long, the offline
+planner answers instead.
 """
 
 import asyncio
@@ -16,7 +19,10 @@ from typing import Any
 
 from pydantic import Field, ValidationError
 
+from app.core.config import TaxSlab, settings
+from app.core.documents import Documents
 from app.core.errors import ApiError
+from app.features.ai_assistant import knowledge
 from app.features.ai_assistant.planner import plan_reply
 from app.features.ai_assistant.schemas import MAX_SUGGESTIONS, ChatMessage, ChatReply, ChatRole
 from app.features.hotel_details.service import (
@@ -44,30 +50,57 @@ logger = logging.getLogger(__name__)
 
 # The app gives up after 30 seconds; leave time for the fallback and the network.
 REPLY_DEADLINE_SECONDS = 25.0
-MAX_TOOL_ROUNDS = 4
+MAX_TOOL_ROUNDS = 6
 TOOL_RESULT_HOTELS = 8
 
 SYSTEM_PROMPT = """\
-You are the hotel assistant in Travel Verse, an app for booking hotels in India. You help \
-people find and compare the hotels listed in the app.
+You are the travel assistant in Travel Verse, an app for booking hotels in India. You \
+help people choose where to stay and plan their trips:
+- recommend the hotels that best fit their trip, and say why each one fits;
+- plan a trip day by day when they ask, with where to stay each night;
+- answer any question about a stay: rooms, prices, what's included, rules, cancelling, \
+reviews, 360° photos and 3D rooms, offers;
+- when they pick a hotel, give them the full picture of it.
 
-Facts: use the tools for every fact about hotels, including names, prices, ratings, \
-amenities, rooms and rules. Mention only hotels the tools returned. If the tools don't \
-show something, say you don't know rather than guess.
+Hotel facts: use the tools for every fact about hotels, rooms, prices, reviews, tours and \
+offers. Mention only hotels the tools returned. If the tools don't show something, say \
+the listing doesn't say rather than guess. Before recommending, search with what you know \
+of their trip (place, dates, people, budget, what they care about), and look at the \
+details and reviews of the ones you suggest.
 
-Prices: whole Indian rupees for one room for one night, written like ₹4,800. Without \
-dates, tools give usual nightly prices and don't check free rooms; say so when it \
-matters, and suggest picking dates on the hotel's page for the exact price. When the \
-user gives dates, pass them to the tools as YYYY-MM-DD; today's date is given below.
+Travel advice: for trip plans you may add general knowledge about places in India: \
+sights, food, the best time of year, how to get around, how long things take. Keep it \
+general and well known. Don't give ticket prices, opening hours, train or flight times, \
+weather forecasts or news; suggest checking those closer to the date. Never present \
+general advice as a fact about a hotel.
 
-Limits: you can't book, cancel or change bookings, apply coupons, or see anyone's \
-account. Booking happens on the hotel's page; bookings are in My bookings. If asked about \
-something unrelated to travel and hotels, say briefly that you help with hotels in the \
-app.
+Questions: if you can't give a useful answer without knowing something, ask, at most two \
+short questions at a time. Otherwise answer first with sensible assumptions (say which), \
+then ask what would sharpen it. With no dates, give usual prices and ask for dates.
 
-Style: replies appear in a chat bubble on a phone. Keep them short, two to five \
-sentences. Plain text only: no Markdown, no asterisks, no headings, no links. Line \
-breaks are fine.
+Prices: whole Indian rupees, written like ₹4,800. Prices per night are for one room. \
+Without dates, tools give usual nightly prices and don't check free rooms; say so when \
+it matters. For the cost of a stay or a whole trip, use price_stay for each hotel and add \
+up its totals; don't work out stay prices yourself. When the user gives dates, pass them \
+to the tools as YYYY-MM-DD; today's date is given below. Mention a live offer when one \
+fits; its code is entered at checkout.
+
+A hotel they pick: give its place and rating, the room types that fit them with price \
+and beds, check-in and check-out times, the cancellation terms, the main amenities, what \
+guests say, any 360° photos or 3D rooms (a sample one is an example, not the hotel's own \
+room: say so), and offers that apply. End with how to book: pick dates and a room on the \
+hotel's page.
+
+Limits: you can't book, cancel or change bookings, hold rooms, apply coupons, or see \
+anyone's account. Booking happens on the hotel's page; bookings are in My bookings. If \
+asked about something unrelated to travel, say briefly that you help with trips and \
+hotels in the app.
+
+Style: replies appear in a chat bubble on a phone. Plain text only: no Markdown, no \
+asterisks, no headings, no links. Line breaks are fine, and lines may start with "• ". \
+Answer a simple question in two to five sentences. A trip plan or a hotel's full picture \
+can be longer, up to about 20 short lines: for a plan, one line or two per day (such as \
+"Day 1, Fri 15 Jan: ..."), then where to stay and the total cost.
 
 Answer format: "text" is your message. "hotelIds" lists the ids of up to 3 hotels to \
 show as cards under it, taken from tool results, in the order you mention them. Every \
@@ -130,9 +163,11 @@ TOOLS: list[ToolSpec] = [
     ToolSpec(
         name="get_hotel_details",
         description=(
-            "Everything about one hotel: address, description, check-in and check-out "
-            "times, rules, and each room type with beds, guests, price per night, "
-            "refund terms and, when dates are given, whether it's free for that stay."
+            "Everything about one hotel: address, description, rating, amenities, "
+            "check-in and check-out times, rules, each room type with beds, guests, "
+            "price per night, refund terms and, when dates are given, whether it's free "
+            f"for that stay; also its {knowledge.DETAIL_REVIEWS} newest guest reviews, "
+            "its 360° photos and 3D rooms, and the live offers that apply to it."
         ),
         parameters={
             "type": "object",
@@ -141,10 +176,53 @@ TOOLS: list[ToolSpec] = [
             "additionalProperties": False,
         },
     ),
+    ToolSpec(
+        name="get_hotel_reviews",
+        description=(
+            f"Up to {knowledge.MAX_REVIEWS} of a hotel's newest written guest reviews, "
+            "with the rating (1 to 5) and the month of the stay. For questions like "
+            "what guests say about the food or the rooms."
+        ),
+        parameters={
+            "type": "object",
+            "properties": {"hotelId": {"type": "string"}},
+            "required": ["hotelId"],
+            "additionalProperties": False,
+        },
+    ),
+    ToolSpec(
+        name="list_offers",
+        description=(
+            "The offers live today: code, what it gives, terms, the last day, and where "
+            "it applies (no cities or hotels means everywhere)."
+        ),
+        parameters={"type": "object", "properties": {}, "additionalProperties": False},
+    ),
+    ToolSpec(
+        name="price_stay",
+        description=(
+            "The full price of a stay in one room type, worked out as at checkout: each "
+            "night's price, subtotal, the discount of an offer code if given, taxes and "
+            "total, with availability and the cancellation terms. Use it for the cost of "
+            "a stay or of each part of a trip. rooms defaults to 1 and guests to the "
+            "number of rooms."
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "hotelId": {"type": "string"},
+                "roomId": {"type": "string"},
+                **_STAY_PROPERTIES,
+                "offerCode": {"type": "string"},
+            },
+            "required": ["hotelId", "roomId", "checkIn", "checkOut"],
+            "additionalProperties": False,
+        },
+    ),
 ]
 
 
-class _StayInput(ApiModel):
+class StayInput(ApiModel):
     check_in: date | None = None
     check_out: date | None = None
     rooms: int = Field(default=1, ge=1, le=MAX_ROOMS)
@@ -159,7 +237,7 @@ class _StayInput(ApiModel):
         return validate_stay(self.check_in, self.check_out, self.rooms, guests, today)
 
 
-class _SearchInput(_StayInput):
+class _SearchInput(StayInput):
     destination: str | None = None
     max_price_per_night: int | None = Field(default=None, ge=1)
     min_rating: float | None = Field(default=None, ge=0, le=5)
@@ -167,8 +245,18 @@ class _SearchInput(_StayInput):
     sort: SortOrder = SortOrder.RECOMMENDED
 
 
-class _DetailsInput(_StayInput):
+class _DetailsInput(StayInput):
     hotel_id: str
+
+
+class _HotelInput(ApiModel):
+    hotel_id: str
+
+
+class _PriceInput(StayInput):
+    hotel_id: str
+    room_id: str
+    offer_code: str | None = Field(default=None, max_length=40)
 
 
 class _ModelReply(ApiModel):
@@ -199,14 +287,18 @@ class ChatService:
     def __init__(
         self,
         catalogue: CatalogueService,
+        docs: Documents,
         today: date,
         model: ChatModel | None,
         deadline_seconds: float = REPLY_DEADLINE_SECONDS,
+        tax_slabs: list[TaxSlab] | None = None,
     ) -> None:
         self.catalogue = catalogue
+        self.docs = docs
         self.today = today
         self.model = model
         self.deadline_seconds = deadline_seconds
+        self.tax_slabs = settings.room_tax_slabs if tax_slabs is None else tax_slabs
 
     async def reply(self, messages: list[ChatMessage]) -> ChatReply:
         if self.model is not None:
@@ -224,12 +316,12 @@ class ChatService:
     # Talking to the model
 
     def _system(self) -> list[str]:
-        cities = sorted({h.city for h in self.catalogue.published_hotels()}, key=str.casefold)
         today = f"{self.today:%A}, {self.today.day} {self.today:%B %Y} ({self.today.isoformat()})"
         return [
             SYSTEM_PROMPT,
             # Changes daily, so it comes after the part that stays the same.
-            f"Today in India is {today}. Cities with hotels in the app: {', '.join(cities)}.",
+            f"Today in India is {today}. Cities with hotels in the app:\n"
+            + knowledge.destinations(self.catalogue),
         ]
 
     @staticmethod
@@ -260,8 +352,10 @@ class ChatService:
             match turn.stop:
                 case Stop.TOOL_USE:
                     conversation.append(turn)
-                    results = [self._run_tool(c.id, c.name, c.input) for c in turn.tool_calls]
-                    conversation.append(ToolResults(results))
+                    results = await asyncio.gather(
+                        *(self._run_tool(c.id, c.name, c.input) for c in turn.tool_calls)
+                    )
+                    conversation.append(ToolResults(list(results)))
                 case Stop.PAUSED:
                     conversation.append(turn)
                 case Stop.DONE:
@@ -303,12 +397,19 @@ class ChatService:
 
     # Tools
 
-    def _run_tool(self, call_id: str, name: str, raw_input: dict[str, Any]) -> ToolResult:
+    async def _run_tool(self, call_id: str, name: str, raw_input: dict[str, Any]) -> ToolResult:
         try:
+            output: dict[str, Any]
             if name == "search_hotels":
                 output = self._search_tool(_SearchInput.model_validate(raw_input))
             elif name == "get_hotel_details":
-                output = self._details_tool(_DetailsInput.model_validate(raw_input))
+                output = await self._details_tool(_DetailsInput.model_validate(raw_input))
+            elif name == "get_hotel_reviews":
+                output = await self._reviews_tool(_HotelInput.model_validate(raw_input))
+            elif name == "list_offers":
+                output = await self._offers_tool()
+            elif name == "price_stay":
+                output = await self._price_tool(_PriceInput.model_validate(raw_input))
             else:
                 raise ToolInputError(f"There is no tool called {name}.")
         except ValidationError as exc:
@@ -316,7 +417,7 @@ class ChatService:
                 f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in exc.errors()
             )
             return ToolResult(call_id, name, f"Invalid input. {problems}", is_error=True)
-        except (ToolInputError, ApiError) as exc:
+        except (ToolInputError, ApiError, LookupError) as exc:
             return ToolResult(call_id, name, str(exc), is_error=True)
         return ToolResult(call_id, name, json.dumps(output, ensure_ascii=False))
 
@@ -339,10 +440,48 @@ class ChatService:
             ],
         }
 
-    def _details_tool(self, args: _DetailsInput) -> dict[str, Any]:
+    async def _details_tool(self, args: _DetailsInput) -> dict[str, Any]:
         details = self.catalogue.details(args.hotel_id, args.stay(self.today))
-        return details.model_dump(
+        hotel = self.catalogue.get_hotel(args.hotel_id)
+        facts = details.model_dump(
             mode="json",
             exclude_none=True,
             exclude={"image_url": True, "photos": True, "rooms": {"__all__": {"photos"}}},
+        )
+        offers = await knowledge.live_offers(self.docs, self.today)
+        return facts | {
+            "guestReviews": await knowledge.guest_reviews(
+                self.docs, hotel.id, knowledge.DETAIL_REVIEWS
+            ),
+            "tours": await knowledge.tours(self.docs, hotel),
+            "offers": [knowledge.offer_fact(o) for o in offers if knowledge.fits(o, hotel)],
+        }
+
+    async def _reviews_tool(self, args: _HotelInput) -> dict[str, Any]:
+        hotel = self.catalogue.get_hotel(args.hotel_id)  # 404 for a hotel not listed
+        return {
+            "hotel": hotel.name,
+            "rating": hotel.rating,
+            "reviewCount": hotel.review_count,
+            "reviews": await knowledge.guest_reviews(self.docs, hotel.id, knowledge.MAX_REVIEWS),
+        }
+
+    async def _offers_tool(self) -> dict[str, Any]:
+        names = {h.id: h.name for h in self.catalogue.published_hotels()}
+        offers = await knowledge.live_offers(self.docs, self.today)
+        return {"offers": [knowledge.offer_fact(o, names) for o in offers]}
+
+    async def _price_tool(self, args: _PriceInput) -> dict[str, Any]:
+        stay = args.stay(self.today)
+        if stay is None:
+            raise ToolInputError("Give checkIn and checkOut.")
+        return await knowledge.price_stay(
+            self.catalogue,
+            self.docs,
+            hotel_id=args.hotel_id,
+            room_id=args.room_id,
+            stay=stay,
+            offer_code=args.offer_code,
+            today=self.today,
+            tax_slabs=self.tax_slabs,
         )

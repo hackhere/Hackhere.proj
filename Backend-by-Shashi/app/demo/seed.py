@@ -1,12 +1,14 @@
 """Demo data for local runs: made-up hotels, offers, regions and sample tours. Written
 to the memory store on first use when DATA_STORE=memory, or to Firestore by
 `python -m app.demo.load_firestore`. Nothing here is real: hotels, prices and ratings
-are invented, pictures are generated, and tours are marked as samples.
+are invented and pictures are generated. Tours are real CC0 photos and furniture,
+but not of these hotels, so they are marked as samples (app/demo/tour_scenes.py).
 """
 
 from datetime import UTC, date, datetime
 
 from app.core.documents import Documents, dump
+from app.demo.tour_scenes import DEMO_TOURS, PANORAMAS, RETIRED_TOURS, TOURS_DIR
 from app.features.hotel_details.catalogue_store import write_hotels
 from app.features.hotel_details.repository import load_catalogue
 from app.features.offers.repository import OfferRecord, offer_path
@@ -48,45 +50,33 @@ REGIONS = {
     "telangana": {"name": "Telangana", "cities": ["Hyderabad"]},
 }
 
-TOURS = [
-    TourRecord(
-        id="tour_sample_cubbon_classic",
-        hotel_id="htl_cubbon_leaf",
-        room_id="rm_cubbon_leaf_classic",
-        kind="panorama",
-        title="Sample 360° view (not this room)",
-        file="demo/sample-panorama.png",
-        content_type="image/png",
-        size_bytes=0,  # filled in by seed_demo
-        poster="demo/tour_sample_cubbon_classic.png",
-        status=TourStatus.APPROVED,
-        created_at=SEEDED_AT,
-        sample=True,
-    ),
-    TourRecord(
-        id="tour_sample_tidewater_model",
-        hotel_id="htl_tidewater_marina",
-        kind="model",
-        title="Sample 3D room (not this hotel)",
-        file="demo/sample-room.glb",
-        content_type="model/gltf-binary",
-        size_bytes=0,
-        poster="demo/tour_sample_tidewater_model.png",
-        status=TourStatus.APPROVED,
-        created_at=SEEDED_AT,
-        sample=True,
-    ),
-]
+
+def demo_tours() -> list[TourRecord]:
+    """The demo hotels' tours (see app/demo/tour_scenes.py)."""
+    return [
+        TourRecord(
+            id=tour.id,
+            hotel_id=tour.hotel_id,
+            room_id=tour.room_id,
+            kind="model" if tour.kind == "model" else "panorama",
+            title=tour.title,
+            file=f"demo/tours/{tour.file}",
+            content_type="model/gltf-binary" if tour.kind == "model" else "image/jpeg",
+            size_bytes=(TOURS_DIR / tour.file).stat().st_size,
+            poster=f"demo/tours/{tour.poster}",
+            status=TourStatus.APPROVED,
+            created_at=SEEDED_AT,
+            initial_heading=PANORAMAS.get(tour.scene, 0.0),
+            sample=True,
+        )
+        for tour in DEMO_TOURS
+    ]
 
 
 async def seed_demo(docs: Documents) -> int:
     """Writes the demo data; running it again gives the same result. Returns the
     number of documents written."""
-    from dataclasses import replace
-
-    from app.demo.samples import sample_panorama_png, sample_room_glb
-
-    sizes = {"panorama": len(sample_panorama_png()), "model": len(sample_room_glb())}
+    tours = demo_tours()
     written = await write_hotels(docs, load_catalogue().list_hotels())
     for offer in OFFERS:
         data = dump(offer)
@@ -94,8 +84,10 @@ async def seed_demo(docs: Documents) -> int:
         await docs.merge(offer_path(offer.code), data)
     for region_id, region in REGIONS.items():
         await docs.set(f"regions/{region_id}", region)
-    for tour in TOURS:
-        await docs.set(tour_path(tour.id), dump(replace(tour, size_bytes=sizes[tour.kind])))
-    for hotel_id in {tour.hotel_id for tour in TOURS}:
+    for retired in RETIRED_TOURS:
+        await docs.delete(tour_path(retired))
+    for tour in tours:
+        await docs.set(tour_path(tour.id), dump(tour))
+    for hotel_id in {tour.hotel_id for tour in tours}:
         await refresh_tour_flags(docs, hotel_id)
-    return written + len(OFFERS) + len(REGIONS) + len(TOURS)
+    return written + len(OFFERS) + len(REGIONS) + len(tours)

@@ -55,7 +55,9 @@ async def create_quote(
     """Prices the stay with the server's prices and any offer code. Holds nothing; the
     price is kept for this quote until `expiresAt`."""
     stay = validate_stay(body.check_in, body.check_out, body.rooms, body.guests, today)
-    quote = await bookings.quote(user["uid"], body.hotel_id, body.room_id, stay, body.offer_code)
+    quote = await bookings.quote(
+        user["uid"], body.hotel_id, body.room_id, stay, body.offer_code, body.room_number
+    )
     return QuoteResponse(quote=to_quote(quote))
 
 

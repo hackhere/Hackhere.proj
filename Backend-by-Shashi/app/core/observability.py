@@ -68,6 +68,12 @@ def configure_logging() -> None:
         if as_json == "json"
         else []
     )
+    # Windows writes redirected output in its legacy code page, where a character such
+    # as "…" in an error message would make the log line itself fail.
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")  # type: ignore[union-attr]
+    except (AttributeError, ValueError, OSError):
+        pass  # Not a text stream we can change (e.g. replaced by a test runner).
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(
         structlog.stdlib.ProcessorFormatter(
@@ -85,6 +91,9 @@ def configure_logging() -> None:
     root.setLevel(settings.log_level.upper())
     # Uvicorn's own access log would repeat ours, with query strings.
     logging.getLogger("uvicorn.access").disabled = True
+    # httpx logs every request's full URL at INFO, and Firebase's sign-in URLs carry
+    # the Web API key in their query string.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 def configure_error_reports() -> None:

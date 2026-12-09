@@ -66,6 +66,9 @@ class QuoteRequest(ApiModel):
     rooms: Annotated[int, Field(ge=1, le=MAX_ROOMS)]
     guests: Annotated[int, Field(ge=1, le=MAX_GUESTS)]
     offer_code: Annotated[str | None, Field(max_length=40)] = None
+    # A room picked on the floor plan (GET /hotels/{id}/rooms/{roomId}/layout). With
+    # more than one room, the hotel assigns the others.
+    room_number: Annotated[str | None, Field(min_length=1, max_length=10)] = None
 
 
 class QuoteNight(ApiModel):
@@ -92,6 +95,7 @@ class Quote(ApiModel):
     refundable: bool
     cancellation_policy: str
     expires_at: datetime
+    room_number: str | None = None
 
 
 class QuoteResponse(ApiModel):
@@ -108,6 +112,8 @@ class BookRequest(ApiModel):
 class BookingRoom(ApiModel):
     id: str
     name: str
+    # The room picked on the floor plan; absent when the hotel assigns it.
+    number: str | None = None
 
 
 class BookingDetails(Booking):

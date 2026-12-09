@@ -10,6 +10,7 @@ from app.deps import Catalogue, Notifications, Now, Store, Today, Wishlist
 from app.features.authentication.identity import IdentityProvider
 from app.features.authentication.service import account_errors, to_user
 from app.features.hotel_details.catalogue_store import catalogue_changed
+from app.features.reviews import repository as reviews
 from app.features.room_booking import repository as bookings
 from app.features.room_booking.repository import BookingState, deleted_owner
 from app.features.user_profile.schemas import UpdateProfileRequest, UserResponse, WishlistResponse
@@ -60,7 +61,8 @@ async def delete_me(
 
     Refused (`409 has_active_bookings`) while a paid stay is still to come: cancel it
     first. Unpaid bookings are released. Past bookings are kept, as tax law requires,
-    but no longer linked to the person: their owner and guest name are removed.
+    but no longer linked to the person: their owner and guest name are removed. Reviews
+    stay too, under "Former guest" and without the account.
     """
     uid = user["uid"]
     records = await bookings.bookings_for_user(docs, uid)
@@ -77,6 +79,7 @@ async def delete_me(
             await bookings.release_hold(docs, record.id, now=now, note="Account deleted.")
             catalogue_changed(docs)
         await bookings.update_booking(docs, record.id, uid=deleted_owner(uid), guest_name=None)
+    await reviews.forget_author(docs, uid, deleted_owner(uid))
     await wishlist.forget_user(uid)
     await notifications.forget_user(uid)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

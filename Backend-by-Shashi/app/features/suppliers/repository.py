@@ -15,7 +15,7 @@ from enum import StrEnum
 
 from app.core.documents import Documents, dump, load
 from app.core.media import Kind
-from app.features.hotel_details.repository import PhotoRecord
+from app.features.hotel_details.repository import PhotoRecord, RoomUnit
 from app.schemas.common import Amenity
 
 UPLOAD_PREFIX = "upload:"
@@ -63,6 +63,7 @@ class RoomContent:
     free_cancellation_hours: int = 24
     late_cancellation_nights: int = 1
     photos: tuple[PhotoRecord, ...] = ()
+    units: tuple[RoomUnit, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -80,6 +81,7 @@ class HotelContent:
     check_out_time: str
     policies: tuple[str, ...]
     rooms: tuple[RoomContent, ...]
+    floors: int | None = None
 
 
 @dataclass(frozen=True)

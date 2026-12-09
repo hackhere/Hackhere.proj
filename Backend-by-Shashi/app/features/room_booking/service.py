@@ -17,7 +17,11 @@ from decimal import ROUND_HALF_UP, Decimal
 from app.core.config import TaxSlab
 from app.core.documents import Documents
 from app.core.errors import ApiError, invalid_request, not_found
-from app.features.hotel_details.catalogue_store import catalogue_changed
+from app.features.hotel_details.catalogue_store import (
+    catalogue_changed,
+    night_path,
+    units_taken,
+)
 from app.features.hotel_details.repository import PhotoRecord
 from app.features.hotel_details.schemas import Availability
 from app.features.hotel_details.service import CatalogueService, Stay, paise_to_rupees
@@ -127,7 +131,7 @@ def to_details(booking: BookingRecord, catalogue: CatalogueService, today: date)
     price = booking.price
     return BookingDetails(
         **to_booking(booking, catalogue, today).model_dump(by_alias=False),
-        room=BookingRoom(id=booking.room_id, name=booking.room_name),
+        room=BookingRoom(id=booking.room_id, name=booking.room_name, number=booking.room_number),
         subtotal=paise_to_rupees(price.subtotal_paise),
         discount=paise_to_rupees(price.discount_paise),
         taxes=paise_to_rupees(price.taxes_paise),
@@ -172,6 +176,7 @@ def to_quote(quote: QuoteRecord) -> Quote:
         refundable=quote.policy.refundable,
         cancellation_policy=policy_text(quote.policy),
         expires_at=quote.expires_at,
+        room_number=quote.room_number,
     )
 
 
@@ -206,6 +211,16 @@ def sold_out() -> ApiError:
     return ApiError(409, "sold_out", "This room was just taken. Please choose another.")
 
 
+def room_taken(number: str | None) -> ApiError:
+    room = f"Room {number}" if number else "The room you picked"
+    return ApiError(
+        409,
+        "room_taken",
+        f"{room} was just taken for these dates. Please pick another.",
+        field="roomNumber",
+    )
+
+
 def _booking_error(exc: store.BookingError) -> ApiError:
     match exc:
         case store.QuoteMissing():
@@ -223,6 +238,8 @@ def _booking_error(exc: store.BookingError) -> ApiError:
             )
         case store.SoldOut():
             return sold_out()
+        case store.RoomNumberTaken():
+            return room_taken(None)
         case store.NotBookable():
             return not_found("This hotel or room isn't listed any more.")
         case store.BookingsPaused():
@@ -253,7 +270,13 @@ class BookingService:
         self.tax_slabs = tax_slabs
 
     async def quote(
-        self, uid: str, hotel_id: str, room_id: str, stay: Stay, offer_code: str | None
+        self,
+        uid: str,
+        hotel_id: str,
+        room_id: str,
+        stay: Stay,
+        offer_code: str | None,
+        room_number: str | None = None,
     ) -> QuoteRecord:
         hotel = self.catalogue.get_hotel(hotel_id)
         room = next((r for r in hotel.rooms if r.id == room_id), None)
@@ -264,6 +287,18 @@ class BookingService:
             raise invalid_request("These rooms can't take that many guests.", field="guests")
         if priced.availability is not Availability.AVAILABLE:
             raise sold_out()
+        if room_number is not None:
+            if stay.rooms != 1:
+                raise invalid_request("Pick a room number only for one room.", field="roomNumber")
+            if room_number not in {unit.number for unit in room.units}:
+                raise invalid_request(
+                    "This room type has no room with that number.", field="roomNumber"
+                )
+            nights = await self.docs.get_many(
+                [night_path(hotel.id, room.id, night) for night in stay.nights]
+            )
+            if room_number in units_taken([n for n in nights if n is not None]):
+                raise room_taken(room_number)
 
         repo = self.catalogue.repository
         nightly = [repo.nightly_price_paise(room, night) for night in stay.nights]
@@ -306,6 +341,7 @@ class BookingService:
             ),
             created_at=self.now,
             expires_at=self.now + timedelta(minutes=QUOTE_MINUTES),
+            room_number=room_number,
         )
         await store.save_quote(self.docs, quote)
         return quote

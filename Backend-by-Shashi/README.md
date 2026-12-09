@@ -15,11 +15,15 @@ Paths are under `/api/v1`. 🔒 needs a login token. The full list, with schemas
 | `GET /hotels/search` | 4 | Hotels with rooms free for every night of the stay. <ul><li>Filtered by destination, price, rating and amenities.</li><li>Sorted four ways.</li><li>Priced as the nightly average for one room.</li></ul> |
 | `GET /hotels/{id}` | v0.4 proposal, section 1 | <ul><li>The details page, with `has360` and `has3d`.</li><li>With dates, rooms and guests, it adds prices and availability for that stay.</li></ul> |
 | `GET /hotels/{id}/tours`, `GET /tours/{id}` | v0.5 proposal, section 5 | 360° photos and 3D rooms. A file link lasts 15 minutes. |
-| `POST /quotes` 🔒 | v0.5, 1.1 | A price for a stay, with an optional offer code. Valid for 15 minutes. |
+| `GET /hotels/{id}/rooms/{roomId}/layout` | v0.5, 9.1 | The floor plan: a room type's room numbers by floor, and which are free for a stay |
+| `POST /hotels/{id}/ask` | v0.5, 9.2 | Questions about one hotel, answered from its details |
+| `GET /hotels/{id}/reviews` | v0.5, 9.3 | The rating and the newest written reviews |
+| `POST /quotes` 🔒 | v0.5, 1.1 | A price for a stay, with an optional offer code and room number. Valid for 15 minutes. |
 | `POST /bookings` 🔒 | v0.5, 1.2 | Books a quote and holds the rooms for 15 minutes. Needs an `Idempotency-Key` header. |
 | `GET /bookings`, `GET /bookings/{id}` 🔒 | 6a.1, v0.5 1.3 | My bookings, and one booking |
 | `POST /bookings/{id}/payment`, `.../payment/verify` 🔒 | v0.5, 2 | Pay with Razorpay Checkout, then confirm |
 | `GET /bookings/{id}/cancellation`, `POST .../cancel` 🔒 | v0.5, 3 | The refund a cancellation would give, then cancelling |
+| `POST` and `GET /bookings/{id}/review` 🔒 | v0.5, 9.3 | Review a paid stay from its check-out day, once |
 | `POST /chat` | 6 | The AI chat. See [AI chat](#ai-chat). |
 | `POST /auth/signup`, `/login`, `/password-reset`, `/refresh` | 5, v0.4 4 | Accounts. See [Accounts](#accounts). |
 | `GET`, `PATCH`, `DELETE /me` 🔒 | 6b | The logged-in user. Deleting is refused while a paid stay is to come. |
@@ -31,7 +35,7 @@ Paths are under `/api/v1`. 🔒 needs a login token. The full list, with schemas
 | Endpoints | What they do |
 | --- | --- |
 | `/supplier/...` 🔒 | The supplier portal. Apply, then manage hotels, which go live after review. Rates and availability change at once. Also uploads, 360° and 3D tours, and the bookings at the supplier's hotels. |
-| `/admin/...` 🔒 | The manager and admin portal. Managers review in their own regions and see stats. Admins also manage staff access, regions, offers, the bookings switch and suppliers, and read the audit log. |
+| `/admin/...` 🔒 | The manager and admin portal. Managers review in their own regions and see stats. Admins also manage staff access, regions, offers, the bookings switch and suppliers, hide reviews, and read the audit log. |
 
 **For operations:**
 
@@ -121,12 +125,18 @@ Only this API reads and writes it; `firebase/firestore.rules` keeps apps and bro
 - generated gradient pictures, served at `/media/demo/...` (no real or licensed photos);
 - two sample offers;
 - four regions;
-- a sample 360° photo and a sample 3D room, labelled as samples.
+- 41 tours: 13 different 360° photos and 2 different 3D rooms, 2 to 4 per hotel. They are real CC0 photos and furniture from Poly Haven, but not of these hotels, so they're labelled as samples. The files are in `app/demo/tours/`, with their credits.
 
 To load it:
 
 ```bash
 uv run python -m app.demo.load_firestore   # safe to run again; refused in production
+```
+
+The tour files are already in the repository. To rebuild them, for example after changing which photos or furniture are used in `app/demo/tour_scenes.py` or the script, run the command below. It downloads from Poly Haven and caches in `var/cache/`. The 3D room posters briefly open a window to render.
+
+```bash
+uv run scripts/build_demo_tours.py
 ```
 
 ### Running everything locally on Firebase's emulators
@@ -186,7 +196,11 @@ Chat answers in one of three ways, set by `AI_PROVIDER` in `.env`:
 | `gemini` | Google's Gemini (`AI_MODEL`, default `gemini-3.5-flash-lite`). | Free tier with a daily limit for the whole app; paid after that |
 | `claude` | Anthropic's Claude (`AI_MODEL`, default `claude-opus-5-5`). | Paid per message |
 
-With either AI, the model looks hotels up through two read-only tools over the same data as search, so it can't invent hotels or prices. If it fails, runs out of quota or takes more than 25 seconds, the offline rules answer instead.
+With either AI, the chat is a trip planner. It recommends the hotels that fit a trip and says why, plans trips day by day, answers questions about stays, and gives the full picture of a hotel the guest picks. It reads our data through five read-only tools: search, hotel details, guest reviews, live offers, and the price of a whole stay (worked out like a checkout quote, with offers and taxes). So every hotel, price, review, tour and offer it mentions is real. Only general travel advice (sights, food, seasons) comes from the model itself.
+
+The assistant on a hotel's page (`POST /hotels/{id}/ask`) has the same facts for that one hotel.
+
+If the model fails, runs out of quota or takes more than 25 seconds, the offline rules answer instead.
 
 **Gemini:**
 

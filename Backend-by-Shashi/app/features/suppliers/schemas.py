@@ -89,6 +89,13 @@ class LocationIn(ApiModel):
     longitude: Annotated[float, Field(ge=-180, le=180)]
 
 
+class UnitIn(ApiModel):
+    """One numbered room, for the floor plan guests pick from."""
+
+    number: Annotated[str, Field(pattern=r"^[A-Za-z0-9-]{1,10}$")]
+    floor: Annotated[int, Field(ge=0, le=200)]  # 0 is the ground floor
+
+
 class RoomIn(ApiModel):
     # Leave out for a new room type; keep it to change an existing one.
     id: Annotated[str | None, Field(max_length=100)] = None
@@ -103,6 +110,9 @@ class RoomIn(ApiModel):
     free_cancellation_hours: Annotated[int, Field(ge=0, le=720)] = 24
     late_cancellation_nights: Annotated[int, Field(ge=1, le=30)] = 1
     photos: Annotated[list[PhotoIn], Field(max_length=20)] = []
+    # The numbered rooms of this type, one for each of `totalRooms`. Leave empty when
+    # the hotel assigns rooms itself: guests then get no floor plan for this type.
+    units: Annotated[list[UnitIn], Field(max_length=1000)] = []
 
 
 class RoomOut(RoomIn):
@@ -123,6 +133,8 @@ class HotelContentIn(ApiModel):
     check_out_time: str = "11:00"
     policies: Annotated[list[Annotated[str, Field(max_length=300)]], Field(max_length=20)] = []
     rooms: Annotated[list[RoomIn], Field(max_length=30)] = []
+    # How many floors the building has; needed once any room type has numbered rooms.
+    floors: Annotated[int | None, Field(ge=1, le=200)] = None
 
     @field_validator("check_in_time", "check_out_time")
     @classmethod

@@ -1,4 +1,5 @@
-"""Placeholder pictures for the demo hotels, generated on request.
+"""Placeholder pictures for the demo hotels, generated on request, and the demo
+tours' files (app/demo/tours).
 
 Each name gets its own two-colour gradient, so cards look different from each
 other. They are plainly placeholders: no real hotel photos and no licensing
@@ -13,6 +14,7 @@ import zlib
 from functools import lru_cache
 
 from fastapi import APIRouter, Response
+from fastapi.responses import FileResponse
 
 from app.core.errors import not_found
 
@@ -79,5 +81,25 @@ def demo_model() -> Response:
     return Response(
         sample_room_glb(),
         media_type="model/gltf-binary",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
+TOUR_FILE = re.compile(r"^[a-z0-9_-]{1,80}\.(jpg|glb)$")
+TOUR_TYPES = {"jpg": "image/jpeg", "glb": "model/gltf-binary"}
+
+
+@router.get("/media/demo/tours/{file_name}")
+def demo_tour_file(file_name: str) -> FileResponse:
+    """The demo hotels' 360° photos, 3D rooms and their posters (app/demo/tours)."""
+    from app.demo.tour_scenes import TOURS_DIR
+
+    match = TOUR_FILE.match(file_name)
+    path = TOURS_DIR / file_name
+    if match is None or not path.is_file():
+        raise not_found("No such file.")
+    return FileResponse(
+        path,
+        media_type=TOUR_TYPES[match.group(1)],
         headers={"Cache-Control": "public, max-age=86400"},
     )
