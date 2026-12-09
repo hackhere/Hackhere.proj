@@ -24,7 +24,8 @@ Paths are under `/api/v1`. 🔒 needs a login token. The full list, with schemas
 | `POST /bookings/{id}/payment`, `.../payment/verify` 🔒 | v0.5, 2 | Pay with Razorpay Checkout, then confirm |
 | `GET /bookings/{id}/cancellation`, `POST .../cancel` 🔒 | v0.5, 3 | The refund a cancellation would give, then cancelling |
 | `POST` and `GET /bookings/{id}/review` 🔒 | v0.5, 9.3 | Review a paid stay from its check-out day, once |
-| `POST /chat` | 6 | The AI chat. See [AI chat](#ai-chat). |
+| `POST /chat` | 6, v0.5 6.5 | The AI chat. See [AI chat](#ai-chat). Signed in, chats are saved. |
+| `GET /me/chats`, `GET` and `DELETE /me/chats/{id}` 🔒 | v0.5, 6.5 | Saved chats: list, open, delete |
 | `POST /auth/signup`, `/login`, `/password-reset`, `/refresh` | 5, v0.4 4 | Accounts. See [Accounts](#accounts). |
 | `GET`, `PATCH`, `DELETE /me` 🔒 | 6b | The logged-in user. Deleting is refused while a paid stay is to come. |
 | `GET /wishlist`, `PUT` and `DELETE /wishlist/{id}` 🔒 | 6a.2 | Saved hotels |

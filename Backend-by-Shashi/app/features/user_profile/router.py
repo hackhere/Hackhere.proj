@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Response, status
 from app.core.errors import ApiError, not_found
 from app.core.security import CurrentUser, get_identity
 from app.deps import Catalogue, Notifications, Now, Store, Today, Wishlist
+from app.features.ai_assistant import history as chat_history
 from app.features.authentication.identity import IdentityProvider
 from app.features.authentication.service import account_errors, to_user
 from app.features.hotel_details.catalogue_store import catalogue_changed
@@ -82,6 +83,7 @@ async def delete_me(
     await reviews.forget_author(docs, uid, deleted_owner(uid))
     await wishlist.forget_user(uid)
     await notifications.forget_user(uid)
+    await chat_history.forget_user(docs, uid)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

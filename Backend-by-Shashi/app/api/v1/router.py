@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1.routes import health
 from app.core.config import settings
 from app.features.admin.router import router as admin_router
+from app.features.ai_assistant.router import history_router as chat_history_router
 from app.features.ai_assistant.router import router as ai_assistant_router
 from app.features.authentication.router import router as authentication_router
 from app.features.hotel_details.router import router as hotel_details_router
@@ -35,6 +36,7 @@ api_router.include_router(quotes_router, tags=["bookings"])
 api_router.include_router(room_booking_router, tags=["bookings"])
 api_router.include_router(payments_router, tags=["payments"])
 api_router.include_router(ai_assistant_router, tags=["ai-chat"])
+api_router.include_router(chat_history_router, tags=["ai-chat"])
 api_router.include_router(authentication_router, tags=["accounts"])
 api_router.include_router(user_profile_router, tags=["accounts"])
 api_router.include_router(wishlist_router, tags=["wishlist"])

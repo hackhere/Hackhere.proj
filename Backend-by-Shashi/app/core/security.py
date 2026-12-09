@@ -67,3 +67,17 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[AuthenticatedUser, Depends(get_current_user)]
+
+
+async def get_optional_user(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+    identity: Annotated[IdentityProvider, Depends(get_identity)],
+) -> AuthenticatedUser | None:
+    """For endpoints open to everyone that do more when signed in. No token means a
+    guest; a bad token is still refused, so the app knows to log in again."""
+    if credentials is None:
+        return None
+    return await get_current_user(credentials, identity)
+
+
+OptionalUser = Annotated[AuthenticatedUser | None, Depends(get_optional_user)]
