@@ -1,3 +1,5 @@
+import 'package:latlong2/latlong.dart';
+
 import '../../core/constants/app_assets.dart';
 import '../models/hotel.dart';
 import '../models/hotel_search_query.dart';
@@ -21,6 +23,7 @@ abstract final class SampleHotels {
         HotelAmenity.parking,
       ],
       image: AppAssets.hotelCoimbatore,
+      location: LatLng(11.029, 77.008),
     ),
     Hotel(
       id: 'maa-1',
@@ -37,6 +40,7 @@ abstract final class SampleHotels {
         HotelAmenity.wifi,
       ],
       image: AppAssets.hotelChennai,
+      location: LatLng(12.905, 80.25),
     ),
     Hotel(
       id: 'blr-1',
@@ -53,6 +57,7 @@ abstract final class SampleHotels {
         HotelAmenity.breakfast,
       ],
       image: AppAssets.hotelBangalore,
+      location: LatLng(12.9719, 77.6412),
     ),
     Hotel(
       id: 'goi-1',
@@ -69,6 +74,7 @@ abstract final class SampleHotels {
         HotelAmenity.breakfast,
       ],
       image: AppAssets.hotelGoa,
+      location: LatLng(15.599, 73.744),
     ),
     Hotel(
       id: 'goi-2',
@@ -84,6 +90,7 @@ abstract final class SampleHotels {
         HotelAmenity.breakfast,
       ],
       image: AppAssets.heroBackground,
+      location: LatLng(15.01, 74.023),
     ),
     Hotel(
       id: 'maa-2',
@@ -100,6 +107,7 @@ abstract final class SampleHotels {
         HotelAmenity.parking,
       ],
       image: AppAssets.hotelBangalore,
+      location: LatLng(13.0003, 80.2667),
     ),
     Hotel(
       id: 'cbe-2',
@@ -115,6 +123,7 @@ abstract final class SampleHotels {
         HotelAmenity.breakfast,
       ],
       image: AppAssets.hotelChennai,
+      location: LatLng(11.0, 76.974),
     ),
     Hotel(
       id: 'blr-2',
@@ -126,6 +135,7 @@ abstract final class SampleHotels {
       pricePerNight: 5600,
       amenities: [HotelAmenity.wifi, HotelAmenity.gym, HotelAmenity.pool],
       image: AppAssets.hotelCoimbatore,
+      location: LatLng(12.9352, 77.6245),
     ),
   ];
 

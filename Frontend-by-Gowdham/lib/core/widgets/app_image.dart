@@ -17,16 +17,13 @@ class AppImage extends StatelessWidget {
   /// Leave null for decorative images.
   final String? semanticLabel;
 
+  static ImageProvider provider(String source) =>
+      source.startsWith('http') ? NetworkImage(source) : AssetImage(source);
+
   @override
   Widget build(BuildContext context) {
-    final ImageProvider provider;
-    if (source.startsWith('http')) {
-      provider = NetworkImage(source);
-    } else {
-      provider = AssetImage(source);
-    }
     return Image(
-      image: provider,
+      image: provider(source),
       fit: BoxFit.cover,
       alignment: alignment,
       semanticLabel: semanticLabel,

@@ -31,8 +31,16 @@ class ApiClient {
     Map<String, String> query = const {},
   }) => _send('GET', path, query: query);
 
-  Future<Map<String, dynamic>> post(String path, [Object? body]) =>
-      _send('POST', path, body: body ?? const <String, dynamic>{});
+  Future<Map<String, dynamic>> post(
+    String path, [
+    Object? body,
+    Map<String, String> headers = const {},
+  ]) => _send(
+    'POST',
+    path,
+    body: body ?? const <String, dynamic>{},
+    headers: headers,
+  );
 
   Future<Map<String, dynamic>> put(String path) => _send('PUT', path);
 
@@ -46,6 +54,7 @@ class ApiClient {
     String path, {
     Map<String, String> query = const {},
     Object? body,
+    Map<String, String> headers = const {},
   }) async {
     final base = Uri.parse(baseUrl);
     final uri = base.replace(
@@ -53,7 +62,8 @@ class ApiClient {
       queryParameters: query.isEmpty ? null : query,
     );
     final request = http.Request(method, uri)
-      ..headers['Accept'] = 'application/json';
+      ..headers['Accept'] = 'application/json'
+      ..headers.addAll(headers);
     final token = this.token?.call();
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     if (body != null) {

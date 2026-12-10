@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../core/utils/formatters.dart';
 import '../core/widgets/app_page_scaffold.dart';
 import '../data/mock_data/sample_chat_data.dart';
 import '../data/models/account_identifier.dart';
@@ -11,14 +10,17 @@ import '../data/models/hotel_details.dart';
 import '../data/models/hotel_search_criteria.dart';
 import '../data/models/hotel_search_query.dart';
 import '../data/models/hotel_suggestion.dart';
+import '../features/ai_chat/chat_history.dart';
 import '../features/ai_chat/screens/ai_chat_screen.dart';
 import '../features/auth/screens/forgot_password_screen.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/sign_up_screen.dart';
 import '../features/booking/screens/booking_screen.dart';
+import '../features/checkout/screens/checkout_screen.dart';
 import '../features/bookings/screens/bookings_screen.dart';
 import '../features/home/screens/home_screen.dart';
 import '../features/hotel_details/screens/hotel_details_screen.dart';
+import '../features/hotel_map/screens/hotel_map_screen.dart';
 import '../features/notifications/screens/notifications_screen.dart';
 import '../features/pick_room/screens/pick_room_screen.dart';
 import '../features/placeholder/coming_soon_screen.dart';
@@ -68,8 +70,8 @@ typedef PickRoomArgs = ({
 
 /// Every page in the app, and how to move between them.
 ///
-/// Pages that are not built yet (see docs/FRONTEND_PLAN.md: the map and the
-/// policy pages) open [ComingSoonScreen].
+/// Pages that are not built yet (see docs/FRONTEND_PLAN.md: the policy
+/// pages) open [ComingSoonScreen].
 abstract final class AppRoutes {
   static const home = '/';
 
@@ -212,7 +214,7 @@ abstract final class AppRoutes {
   }
 
   /// The booking page. Logging in keeps it open and fills in the guest.
-  /// Payment isn't built yet: continuing opens a placeholder.
+  /// Continuing opens checkout; payment there is still a placeholder.
   static Widget _book(BuildContext context, BookArgs args) {
     final services = AppScope.of(context);
     final session = services.session;
@@ -238,17 +240,15 @@ abstract final class AppRoutes {
         },
         onContinue: (request) => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => ComingSoonScreen(
-              title: 'Payment',
-              details: [
-                request.roomNumber == null
-                    ? request.roomName
-                    : 'Room ${request.roomNumber}, ${request.roomName}',
-                request.hotelName,
-                '${Formatters.date(request.checkIn)} – '
-                    '${Formatters.date(request.checkOut)}',
-                'about ${Formatters.inr(request.estimatedTotal)}',
-              ].join(' · '),
+            builder: (_) => CheckoutScreen(
+              request: request,
+              onQuote: (request, offerCode) =>
+                  services.checkout.quote(request, offerCode: offerCode),
+              onBook: services.checkout.book,
+              // Payment isn't built yet: confirm without paying.
+              onConfirm: services.checkout.confirmWithoutPaying,
+              onMyBookings: () => openTab(context, bookings),
+              onHome: () => goHome(context),
             ),
           ),
         ),
@@ -310,18 +310,22 @@ abstract final class AppRoutes {
               onToggleSaved: (hotel) => toggleWishlist(context, hotel),
             ),
           ),
-          // The map page isn't built yet. It gets the hotels and the query.
-          hotelMap => ComingSoonScreen(
-            title: 'Map',
-            details: switch (args) {
-              HotelMapArgs(:final hotels, :final query) =>
-                '${Formatters.count(hotels.length, 'stay')} in '
-                    '${query.destination.isEmpty ? 'all destinations' : query.destination}',
-              _ => null,
-            },
-          ),
+          hotelMap => switch (args) {
+            HotelMapArgs(:final hotels, :final query) => HotelMapScreen(
+              hotels: hotels,
+              destination: query.destination,
+              onViewHotel: (hotel) =>
+                  open(context, hotelDetails, (hotel: hotel, query: query)),
+              onOpenLink: (uri) => launchUrl(uri),
+            ),
+            _ => const ComingSoonScreen(title: 'Map'),
+          },
           aiChat => AiChatScreen(
             onAsk: services.chat.reply,
+            history: services.usesSampleData
+                ? null
+                : AccountChatHistory(services.chat, services.session),
+            onLogin: () => open(context, login),
             suggestedPrompts: SampleChatData.suggestedPrompts,
             onViewHotel: (hotel) => open(context, hotelDetails, hotel),
             footnote: services.usesSampleData
@@ -364,6 +368,18 @@ abstract final class AppRoutes {
               navigation: navigation,
               needsLogin: needsLogin,
               sampleData: services.usesSampleData,
+              onPreviewCancel: services.usesSampleData
+                  ? null
+                  : services.checkout.cancellation,
+              onCancel: services.usesSampleData
+                  ? null
+                  : services.checkout.cancel,
+              onLoadReview: services.usesSampleData
+                  ? null
+                  : services.checkout.myReview,
+              onWriteReview: services.usesSampleData
+                  ? null
+                  : services.checkout.writeReview,
             ),
           ),
           AppRoutes.wishlist => account(

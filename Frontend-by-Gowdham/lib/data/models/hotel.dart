@@ -1,3 +1,5 @@
+import 'package:latlong2/latlong.dart';
+
 enum HotelAmenity {
   wifi('Wi-Fi'),
   pool('Pool'),
@@ -23,6 +25,7 @@ class Hotel {
     required this.pricePerNight,
     required this.amenities,
     required this.image,
+    this.location,
   });
 
   final String id;
@@ -41,6 +44,10 @@ class Hotel {
   /// Asset path or http(s) URL.
   final String image;
 
+  /// Where it is on the map. Null from a backend older than contract v0.5,
+  /// section 6.6.
+  final LatLng? location;
+
   /// Reads a Hotel from the API (API_CONTRACT.md, 7.1). Amenities the app
   /// doesn't know are skipped.
   factory Hotel.fromJson(Map<String, dynamic> json) => Hotel(
@@ -56,5 +63,10 @@ class Hotel {
         ?HotelAmenity.values.asNameMap()[name],
     ],
     image: json['imageUrl'] as String,
+    location: switch (json['location']) {
+      {'latitude': final num latitude, 'longitude': final num longitude} =>
+        LatLng(latitude.toDouble(), longitude.toDouble()),
+      _ => null,
+    },
   );
 }

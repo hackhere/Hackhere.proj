@@ -6,8 +6,10 @@ import '../../../core/widgets/app_page_scaffold.dart';
 import '../../../core/widgets/sample_data_notice.dart';
 import '../../../core/widgets/status_message.dart';
 import '../../../data/models/booking.dart';
+import '../../../data/models/checkout.dart';
 import '../../search/widgets/search_states.dart';
 import '../widgets/booking_card.dart';
+import '../widgets/booking_dialogs.dart';
 
 /// My bookings: upcoming stays, and past ones (completed or cancelled).
 class BookingsScreen extends StatefulWidget {
@@ -20,7 +22,18 @@ class BookingsScreen extends StatefulWidget {
     required this.navigation,
     this.needsLogin = false,
     this.sampleData = false,
+    this.onPreviewCancel,
+    this.onCancel,
+    this.onLoadReview,
+    this.onWriteReview,
   });
+
+  /// Cancelling and reviewing, when connected to the backend.
+  final Future<CancellationPreview> Function(String id)? onPreviewCancel;
+  final Future<void> Function(String id)? onCancel;
+  final Future<MyReview?> Function(String id)? onLoadReview;
+  final Future<void> Function(String id, int rating, String text)?
+  onWriteReview;
 
   /// Gets the user's bookings. Throw to show an error.
   final Future<List<Booking>> Function() onLoad;
@@ -64,6 +77,32 @@ class _BookingsScreenState extends State<BookingsScreen> {
         );
       }
     }
+  }
+
+  Future<void> _cancel(Booking booking) async {
+    final cancelled = await confirmCancellation(
+      context,
+      booking: booking,
+      onPreview: widget.onPreviewCancel!,
+      onCancel: widget.onCancel!,
+    );
+    if (!cancelled || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Booking ${booking.reference} is cancelled.')),
+    );
+    await _load();
+  }
+
+  Future<void> _review(Booking booking) async {
+    final sent = await writeReview(
+      context,
+      booking: booking,
+      onLoad: widget.onLoadReview!,
+      onSend: widget.onWriteReview!,
+    );
+    if (!sent || !mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Thanks for your review!')));
   }
 
   Future<void> _retry() async {
@@ -118,6 +157,14 @@ class _BookingsScreenState extends State<BookingsScreen> {
               BookingCard(
                 booking: booking,
                 onView: () => widget.onViewHotel(booking),
+                onCancel:
+                    widget.onPreviewCancel == null || widget.onCancel == null
+                    ? null
+                    : () => _cancel(booking),
+                onReview:
+                    widget.onLoadReview == null || widget.onWriteReview == null
+                    ? null
+                    : () => _review(booking),
               ),
           ],
         );

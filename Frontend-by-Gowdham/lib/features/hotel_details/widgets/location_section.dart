@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/base_map.dart';
 
 /// The address, a map with the hotel marked, and a button that opens a maps
 /// app for directions.
@@ -23,8 +24,6 @@ class LocationSection extends StatelessWidget {
 
   /// False in tests, which can't download map tiles.
   final bool showTiles;
-
-  static final _osmCopyright = Uri.https('www.openstreetmap.org', '/copyright');
 
   /// Opens in Google Maps, or the phone's maps app, with no API key.
   Uri get directionsUri => Uri.https('www.google.com', '/maps/search/', {
@@ -69,11 +68,7 @@ class LocationSection extends StatelessWidget {
                         ),
                       ),
                       children: [
-                        TileLayer(
-                          urlTemplate:
-                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                          userAgentPackageName: 'com.travelverse.hotel_booking',
-                        ),
+                        BaseMap.tiles(),
                         MarkerLayer(
                           markers: [
                             Marker(
@@ -89,11 +84,7 @@ class LocationSection extends StatelessWidget {
                             ),
                           ],
                         ),
-                        // OpenStreetMap's tiles require this credit.
-                        SimpleAttributionLayer.singleLink(
-                          text: '© OpenStreetMap contributors',
-                          onTap: () => onOpenMaps(_osmCopyright),
-                        ),
+                        BaseMap.credit(onOpenMaps),
                       ],
                     )
                   : ColoredBox(color: context.colors.tint),

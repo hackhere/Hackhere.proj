@@ -7,6 +7,7 @@ import '../core/settings/app_settings.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/booking_repository.dart';
 import '../data/repositories/chat_repository.dart';
+import '../data/repositories/checkout_repository.dart';
 import '../data/repositories/content_repository.dart';
 import '../data/repositories/hotel_repository.dart';
 import '../data/repositories/notification_repository.dart';
@@ -23,6 +24,7 @@ class AppServices {
     auth = AuthRepository(api, this.session);
     chat = ChatRepository(api);
     bookings = BookingRepository(api);
+    checkout = CheckoutRepository(api);
     notifications = NotificationRepository(api);
     wishlist = WishlistStore(api, this.session);
   }
@@ -53,6 +55,7 @@ class AppServices {
   late final AuthRepository auth;
   late final ChatRepository chat;
   late final BookingRepository bookings;
+  late final CheckoutRepository checkout;
   late final NotificationRepository notifications;
   late final WishlistStore wishlist;
 

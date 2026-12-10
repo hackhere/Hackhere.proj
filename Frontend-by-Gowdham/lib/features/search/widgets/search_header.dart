@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_colors.dart';
@@ -128,8 +129,7 @@ class _SearchHeaderState extends State<SearchHeader> {
     final dates = _SummaryButton(
       icon: Icons.calendar_today_outlined,
       label:
-          '${Formatters.date(widget.checkIn)} – '
-          '${Formatters.date(widget.checkOut)} · '
+          '${_dates(widget.checkIn, widget.checkOut)} · '
           '${Formatters.count(nights, 'night')}',
       tooltip: 'Change dates',
       onPressed: _pickDates,
@@ -137,7 +137,7 @@ class _SearchHeaderState extends State<SearchHeader> {
     final guests = _SummaryButton(
       icon: Icons.person_outline_rounded,
       label:
-          '${Formatters.count(widget.rooms, 'room')} · '
+          '${Formatters.count(widget.rooms, 'room')}, '
           '${Formatters.count(widget.guests, 'guest')}',
       tooltip: 'Change rooms and guests',
       onPressed: _pickGuests,
@@ -149,7 +149,7 @@ class _SearchHeaderState extends State<SearchHeader> {
         color: context.colors.surface,
         border: Border(bottom: BorderSide(color: context.colors.line)),
       ),
-      padding: EdgeInsets.fromLTRB(context.gutter, 8, context.gutter, 16),
+      padding: EdgeInsets.fromLTRB(context.gutter, 8, context.gutter, 12),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1144),
@@ -166,14 +166,23 @@ class _SearchHeaderState extends State<SearchHeader> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     field,
-                    const SizedBox(height: 10),
-                    Wrap(spacing: 8, runSpacing: 8, children: [dates, guests]),
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 6, runSpacing: 6, children: [dates, guests]),
                   ],
                 ),
         ),
       ),
     );
   }
+}
+
+/// "10–11 Dec" in one month, "31 Dec – 2 Jan" across two.
+String _dates(DateTime start, DateTime end) {
+  final dayMonth = DateFormat('d MMM');
+  if (start.year == end.year && start.month == end.month) {
+    return '${start.day}–${dayMonth.format(end)}';
+  }
+  return '${dayMonth.format(start)} – ${dayMonth.format(end)}';
 }
 
 class _SummaryButton extends StatelessWidget {
@@ -195,15 +204,18 @@ class _SummaryButton extends StatelessWidget {
       message: tooltip,
       child: OutlinedButton.icon(
         onPressed: onPressed,
-        icon: Icon(icon, size: 18),
+        icon: Icon(icon, size: 15),
         label: Text(label),
         style: OutlinedButton.styleFrom(
           foregroundColor: context.colors.ink,
           backgroundColor: context.colors.mist,
           side: BorderSide(color: context.colors.line),
-          textStyle: Theme.of(context).textTheme.labelMedium,
-          minimumSize: const Size(0, 44),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          textStyle: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(fontSize: 12.5),
+          minimumSize: const Size(0, 34),
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          visualDensity: VisualDensity.compact,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: const StadiumBorder(),
         ),
       ),

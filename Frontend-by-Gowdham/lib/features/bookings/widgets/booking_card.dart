@@ -10,10 +10,22 @@ import '../../../data/models/booking.dart';
 
 /// One booking: photo, status, hotel, dates, guests and total.
 class BookingCard extends StatelessWidget {
-  const BookingCard({super.key, required this.booking, required this.onView});
+  const BookingCard({
+    super.key,
+    required this.booking,
+    required this.onView,
+    this.onCancel,
+    this.onReview,
+  });
 
   final Booking booking;
   final VoidCallback onView;
+
+  /// Shown for upcoming stays when cancelling is connected.
+  final VoidCallback? onCancel;
+
+  /// Shown for completed stays when reviews are connected.
+  final VoidCallback? onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -74,10 +86,26 @@ class BookingCard extends StatelessWidget {
                   children: [TextSpan(text: ' total', style: muted)],
                 ),
               ),
-              CustomButton(
-                label: 'View hotel',
-                compact: true,
-                onPressed: onView,
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (onCancel case final cancel?
+                      when booking.status == BookingStatus.upcoming)
+                    TextButton(onPressed: cancel, child: const Text('Cancel')),
+                  if (onReview case final review?
+                      when booking.status == BookingStatus.completed)
+                    TextButton.icon(
+                      onPressed: review,
+                      icon: const Icon(Icons.star_outline_rounded),
+                      label: const Text('Review'),
+                    ),
+                  CustomButton(
+                    label: 'View hotel',
+                    compact: true,
+                    onPressed: onView,
+                  ),
+                ],
               ),
             ],
           ),

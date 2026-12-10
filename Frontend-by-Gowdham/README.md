@@ -81,3 +81,14 @@ Conventions).
 ## Photos
 
 Sample photos are from Unsplash. Replace them with your own before launch.
+
+The city photos (`city_*.webp`) are from Wikimedia Commons, all public domain or
+CC0, so they can stay:
+
+| City | Photo |
+| --- | --- |
+| Bangalore | [Vidhana Soudha](https://commons.wikimedia.org/wiki/File:Vidhana_Soudha,_14_February_2022.jpg) |
+| Chennai | [Marina Beach](https://commons.wikimedia.org/wiki/File:Marina_Beach_cropped.jpg) |
+| Coimbatore | [Valparai](https://commons.wikimedia.org/wiki/File:Valparai_7th_Haven_Tamilnadu.jpg) |
+| Goa | [Arambol beach](https://commons.wikimedia.org/wiki/File:Arambol_beach_2009.jpg) |
+| Hyderabad | [Charminar](https://commons.wikimedia.org/wiki/File:Charminar_February_2026.jpg) |

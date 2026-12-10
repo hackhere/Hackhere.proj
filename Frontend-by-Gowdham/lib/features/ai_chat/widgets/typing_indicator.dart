@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/app_colors.dart';
+import 'ai_style.dart';
 import 'assistant_avatar.dart';
 
 /// Three pulsing dots while the assistant is answering.
@@ -46,24 +46,20 @@ class _TypingIndicatorState extends State<TypingIndicator>
       label: 'The assistant is typing',
       child: Row(
         children: [
-          const AssistantAvatar(),
+          const AssistantAvatar(active: true),
           const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              border: Border.all(color: context.colors.line),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(18),
-                topRight: Radius.circular(18),
-                bottomRight: Radius.circular(18),
-                bottomLeft: Radius.circular(4),
-              ),
+          GlassPanel(
+            radius: const BorderRadius.only(
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
+              bottomRight: Radius.circular(20),
+              bottomLeft: Radius.circular(6),
             ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: AnimatedBuilder(
               animation: _controller,
               builder: (_, _) => Row(
-                spacing: 5,
+                spacing: 6,
                 children: [
                   for (var dot = 0; dot < 3; dot++)
                     Opacity(
@@ -72,8 +68,13 @@ class _TypingIndicatorState extends State<TypingIndicator>
                         width: 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: context.colors.textMuted,
+                          color: const [
+                            AiStyle.cyan,
+                            AiStyle.violet,
+                            AiStyle.magenta,
+                          ][dot],
                           shape: BoxShape.circle,
+                          boxShadow: AiStyle.glow(AiStyle.violet, blur: 8),
                         ),
                       ),
                     ),

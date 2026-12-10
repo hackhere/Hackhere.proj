@@ -68,12 +68,23 @@ class HotelSuggestionCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 3),
                         Text('${hotel.rating}', style: text.labelSmall),
-                        const Spacer(),
-                        Text(
-                          Formatters.inr(hotel.pricePerNight),
-                          style: text.labelMedium,
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: Formatters.inr(hotel.pricePerNight),
+                                  style: text.labelMedium,
+                                ),
+                                TextSpan(text: ' /night', style: muted),
+                              ],
+                            ),
+                            textAlign: TextAlign.end,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        Text(' /night', style: muted),
                       ],
                     ),
                   ],

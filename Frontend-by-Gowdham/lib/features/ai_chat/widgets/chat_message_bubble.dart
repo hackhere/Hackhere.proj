@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../data/models/chat_message.dart';
 import '../../../data/models/hotel_suggestion.dart';
+import 'ai_style.dart';
 import 'assistant_avatar.dart';
 import 'hotel_suggestion_card.dart';
 
-/// User messages on the right in blue; assistant messages on the left in
-/// white, with any suggested hotels underneath.
+/// The user's messages on the right in a neon gradient; the assistant's on the
+/// left in frosted glass, with any suggested hotels underneath.
 class ChatMessageBubble extends StatelessWidget {
   const ChatMessageBubble({
     super.key,
@@ -26,33 +26,44 @@ class ChatMessageBubble extends StatelessWidget {
       0.0,
       560.0,
     );
-
-    final bubble = ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: maxWidth),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: fromUser ? context.colors.primaryFill : context.colors.surface,
-          border: fromUser ? null : Border.all(color: context.colors.line),
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(18),
-            topRight: const Radius.circular(18),
-            bottomLeft: Radius.circular(fromUser ? 18 : 4),
-            bottomRight: Radius.circular(fromUser ? 4 : 18),
-          ),
-        ),
-        child: SelectableText(
-          message.text,
-          style: text.bodyMedium?.copyWith(
-            color: fromUser ? Colors.white : context.colors.ink,
-          ),
-        ),
+    final radius = BorderRadius.only(
+      topLeft: const Radius.circular(20),
+      topRight: const Radius.circular(20),
+      bottomLeft: Radius.circular(fromUser ? 20 : 6),
+      bottomRight: Radius.circular(fromUser ? 6 : 20),
+    );
+    final content = SelectableText(
+      message.text,
+      style: text.bodyMedium?.copyWith(
+        color: fromUser ? Colors.white : AiStyle.text,
+        height: 1.45,
       ),
     );
 
     if (fromUser) {
-      return Align(alignment: Alignment.centerRight, child: bubble);
+      return Align(
+        alignment: Alignment.centerRight,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: const LinearGradient(
+                colors: [Color(0xFF0EA5C6), AiStyle.violet],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              boxShadow: AiStyle.glow(AiStyle.violet, blur: 18),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: content,
+            ),
+          ),
+        ),
+      );
     }
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -62,7 +73,17 @@ class ChatMessageBubble extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              bubble,
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: GlassPanel(
+                  radius: radius,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: content,
+                ),
+              ),
               if (message.hotels.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 SingleChildScrollView(

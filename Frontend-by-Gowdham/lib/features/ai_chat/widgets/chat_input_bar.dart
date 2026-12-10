@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/app_colors.dart';
+import 'ai_style.dart';
 
 /// Message box and send button at the bottom of the chat.
 class ChatInputBar extends StatefulWidget {
@@ -29,8 +29,10 @@ class _ChatInputBarState extends State<ChatInputBar> {
   @override
   void initState() {
     super.initState();
-    // Enables the send button once something is typed.
+    // Enables the send button once something is typed, and lights the edge
+    // while typing.
     _controller.addListener(() => setState(() {}));
+    _focus.addListener(() => setState(() {}));
   }
 
   @override
@@ -52,64 +54,66 @@ class _ChatInputBarState extends State<ChatInputBar> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final lit = _focus.hasFocus;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(18, 4, 6, 4),
+          // The edge: a neon gradient while typing, faint glass otherwise.
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            padding: const EdgeInsets.all(1.5),
             decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: context.colors.line, width: 1.5),
+              borderRadius: BorderRadius.circular(30),
+              gradient: lit
+                  ? AiStyle.neon
+                  : const LinearGradient(colors: [AiStyle.edge, AiStyle.edge]),
+              boxShadow: lit ? AiStyle.glow(AiStyle.violet, blur: 22) : null,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: TextField(
-                      controller: _controller,
-                      focusNode: _focus,
-                      minLines: 1,
-                      maxLines: 4,
-                      // Enter sends; long messages still wrap.
-                      textInputAction: TextInputAction.send,
-                      textCapitalization: TextCapitalization.sentences,
-                      onSubmitted: (_) => _send(),
-                      // Keeps the keyboard open after sending.
-                      onEditingComplete: () {},
-                      style: text.bodyMedium,
-                      decoration: InputDecoration(
-                        isCollapsed: true,
-                        contentPadding: EdgeInsets.zero,
-                        filled: false,
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        hintText: widget.hintText,
-                        hintStyle: text.bodyMedium?.copyWith(
-                          color: context.colors.textMuted,
+            child: GlassPanel(
+              radius: BorderRadius.circular(28.5),
+              color: const Color(0xE60A0E26),
+              border: Border.all(color: Colors.transparent, width: 0),
+              padding: const EdgeInsets.fromLTRB(18, 4, 6, 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: TextField(
+                        controller: _controller,
+                        focusNode: _focus,
+                        minLines: 1,
+                        maxLines: 4,
+                        // Enter sends; long messages still wrap.
+                        textInputAction: TextInputAction.send,
+                        textCapitalization: TextCapitalization.sentences,
+                        onSubmitted: (_) => _send(),
+                        // Keeps the keyboard open after sending.
+                        onEditingComplete: () {},
+                        cursorColor: AiStyle.cyan,
+                        style: text.bodyMedium?.copyWith(color: AiStyle.text),
+                        decoration: InputDecoration(
+                          isCollapsed: true,
+                          contentPadding: EdgeInsets.zero,
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          hintText: widget.hintText,
+                          hintStyle: text.bodyMedium?.copyWith(
+                            color: AiStyle.muted,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  tooltip: 'Send',
-                  onPressed: _canSend ? _send : null,
-                  style: IconButton.styleFrom(
-                    backgroundColor: context.colors.primaryFill,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: context.colors.line,
-                    disabledForegroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.arrow_upward_rounded),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  _SendButton(enabled: _canSend, onPressed: _send),
+                ],
+              ),
             ),
           ),
           if (widget.footnote != null) ...[
@@ -117,13 +121,53 @@ class _ChatInputBarState extends State<ChatInputBar> {
             Text(
               widget.footnote!,
               style: text.bodySmall?.copyWith(
-                color: context.colors.textMuted,
+                color: AiStyle.muted,
                 fontSize: 12,
               ),
               textAlign: TextAlign.center,
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _SendButton extends StatelessWidget {
+  const _SendButton({required this.enabled, required this.onPressed});
+
+  /// Only how it looks: [onPressed] checks there's something to send.
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = enabled;
+    return Tooltip(
+      message: 'Send',
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: on ? AiStyle.neon : null,
+          color: on ? null : AiStyle.glassHigh,
+          boxShadow: on ? AiStyle.glow(AiStyle.cyan, blur: 16) : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: Icon(
+              Icons.arrow_upward_rounded,
+              color: on ? Colors.white : AiStyle.muted,
+              semanticLabel: 'Send',
+            ),
+          ),
+        ),
       ),
     );
   }

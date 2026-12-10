@@ -6,7 +6,12 @@ import '../../../app/routes.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/app_bottom_nav.dart';
 import '../../../core/widgets/app_menu_drawer.dart';
+import '../../../data/models/hotel.dart';
+import '../../../data/models/hotel_search_criteria.dart';
+import '../../../data/models/hotel_search_query.dart';
 import '../../../data/models/offer.dart';
+import '../popular_cities.dart';
+import '../widgets/discover_sections.dart';
 import '../widgets/hero_section.dart';
 import '../widgets/home_app_bar.dart';
 import '../widgets/offers_section.dart';
@@ -33,6 +38,14 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<List<Offer>> _offers = _services.content.offers();
   List<String> _destinations = const [];
 
+  /// Tomorrow night, one room for two: prices the homepage's hotel cards.
+  static DateTime get _tomorrow =>
+      DateUtils.addDaysToDate(DateUtils.dateOnly(DateTime.now()), 1);
+
+  /// Every listed hotel free tomorrow, for the destinations and top stays.
+  /// Null while loading; empty when it failed, which hides those sections.
+  List<Hotel>? _hotels;
+
   @override
   void initState() {
     super.initState();
@@ -41,6 +54,21 @@ class _HomeScreenState extends State<HomeScreen> {
       (list) => mounted ? setState(() => _destinations = list) : null,
       onError: (_) {},
     );
+    _services.hotels
+        .search(
+          HotelSearchQuery(
+            destination: '',
+            checkIn: _tomorrow,
+            checkOut: DateUtils.addDaysToDate(_tomorrow, 1),
+            rooms: 1,
+            guests: 2,
+            sort: HotelSort.rating,
+          ),
+        )
+        .then(
+          (hotels) => mounted ? setState(() => _hotels = hotels) : null,
+          onError: (_) => mounted ? setState(() => _hotels = const []) : null,
+        );
     _scrollController.addListener(
       () => _scrolled.value = _scrollController.offset > 24,
     );
@@ -69,6 +97,17 @@ class _HomeScreenState extends State<HomeScreen> {
   void _open(String route, [Object? arguments]) =>
       AppRoutes.open(context, route, arguments);
 
+  void _openCity(String city) => _open(
+    AppRoutes.searchResults,
+    HotelSearchCriteria(
+      destination: city,
+      checkIn: _tomorrow,
+      checkOut: DateUtils.addDaysToDate(_tomorrow, 1),
+      rooms: 1,
+      guests: 2,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final session = AppScope.of(context).session;
@@ -95,9 +134,12 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 HeroSection(
                   destinations: _destinations,
+                  cities: PopularCity.rank(_hotels ?? const []),
+                  onOpenCity: _openCity,
                   onSearch: (criteria) =>
                       _open(AppRoutes.searchResults, criteria),
                 ),
+                DestinationsSection(hotels: _hotels, onOpenCity: _openCity),
                 FutureBuilder(
                   future: _offers,
                   builder: (context, snapshot) => OffersSection(
@@ -110,6 +152,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     // question 6.
                     onViewOffer: (_) => _open(AppRoutes.searchResults),
                   ),
+                ),
+                TopStaysSection(
+                  hotels: _hotels,
+                  onOpenHotel: (hotel) => _open(AppRoutes.hotelDetails, hotel),
+                  onSeeAll: () =>
+                      AppRoutes.openTab(context, AppRoutes.searchResults),
+                ),
+                ExploreFeaturesSection(
+                  onExplore: () =>
+                      AppRoutes.openTab(context, AppRoutes.searchResults),
+                ),
+                AiPlannerSection(
+                  onOpenChat: () =>
+                      AppRoutes.openTab(context, AppRoutes.aiChat),
                 ),
               ],
             ),

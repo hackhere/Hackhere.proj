@@ -63,6 +63,10 @@ void main() {
 
   testWidgets('a suggested prompt is sent when tapped', (tester) async {
     await pumpChat(tester, SampleChatData.reply);
+    await tester.ensureVisible(
+      find.text(SampleChatData.suggestedPrompts.first),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text(SampleChatData.suggestedPrompts.first));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();

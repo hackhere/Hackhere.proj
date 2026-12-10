@@ -8,24 +8,14 @@ import 'sample_hotels.dart';
 /// Details for the sample hotels, for previewing the details page without a
 /// backend. Like the sample hotels, everything here is fictional.
 abstract final class SampleHotelDetails {
-  /// Roughly the middle of each city, for the map.
-  static const _cityCentres = {
-    'Coimbatore': (11.0168, 76.9558),
-    'Chennai': (13.0827, 80.2707),
-    'Bangalore': (12.9716, 77.5946),
-    'Goa': (15.2993, 74.1240),
-  };
-
   static Future<HotelDetails> details(String id) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     final hotel = _find(id);
-    final (latitude, longitude) =
-        _cityCentres[hotel.city] ?? (20.5937, 78.9629);
     return HotelDetails(
       hotel: hotel,
       address: '${hotel.area}, ${hotel.city}',
-      latitude: latitude,
-      longitude: longitude,
+      latitude: hotel.location!.latitude,
+      longitude: hotel.location!.longitude,
       description:
           'A sample listing for previewing this page.\n'
           'Connect the backend to see the real description, rooms and map.',

@@ -22,6 +22,12 @@ class ChatMessage {
     if (hotels.isNotEmpty) 'hotelIds': [for (final hotel in hotels) hotel.id],
   };
 
+  /// Reads a message of a saved chat (API contract v0.5, 6.5).
+  factory ChatMessage.fromSavedJson(Map<String, dynamic> json) =>
+      json['role'] == 'user'
+      ? ChatMessage.user(json['text'] as String)
+      : ChatMessage.fromJson(json);
+
   /// Reads the assistant's reply.
   factory ChatMessage.fromJson(Map<String, dynamic> json) =>
       ChatMessage.assistant(
