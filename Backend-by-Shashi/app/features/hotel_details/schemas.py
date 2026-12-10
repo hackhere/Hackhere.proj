@@ -13,11 +13,6 @@ class Photo(ApiModel):
     caption: str | None = None
 
 
-class Location(ApiModel):
-    latitude: float
-    longitude: float
-
-
 class Availability(StrEnum):
     AVAILABLE = "available"
     SOLD_OUT = "soldOut"
@@ -42,7 +37,6 @@ class HotelDetails(Hotel):
     """The Hotel card fields, then the details page fields."""
 
     address: str
-    location: Location
     description: str
     photos: list[Photo]
     check_in_time: str

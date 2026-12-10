@@ -67,6 +67,7 @@ def test_save_list_and_remove(client: TestClient) -> None:
         "pricePerNight": 10000,  # the usual price
         "amenities": ["wifi", "pool", "beachAccess"],
         "imageUrl": f"{BASE_URL}/media/demo/htl_cliff-1.png",
+        "location": {"latitude": 15.0, "longitude": 74.0},
     }
 
     for _ in range(2):  # removing twice is harmless

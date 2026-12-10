@@ -18,7 +18,6 @@ from app.features.hotel_details.repository import (
 from app.features.hotel_details.schemas import (
     Availability,
     HotelDetails,
-    Location,
     Photo,
     Room,
     RoomFloor,
@@ -26,7 +25,7 @@ from app.features.hotel_details.schemas import (
     RoomUnitOut,
 )
 from app.features.room_booking.cancellation import Policy, policy_text
-from app.schemas.common import AMENITY_ORDER, Hotel, HotelSuggestion
+from app.schemas.common import AMENITY_ORDER, Hotel, HotelSuggestion, Location
 
 MAX_ROOMS = 6
 MAX_GUESTS = 12
@@ -169,6 +168,7 @@ class CatalogueService:
             price_per_night=price_per_night,
             amenities=[a for a in AMENITY_ORDER if a in hotel.amenities],
             image_url=self.image_url(hotel.photos[0]),
+            location=Location(latitude=hotel.latitude, longitude=hotel.longitude),
         )
 
     def to_suggestion(self, hotel: HotelRecord) -> HotelSuggestion:
@@ -197,7 +197,6 @@ class CatalogueService:
         return HotelDetails(
             **card.model_dump(by_alias=False),
             address=hotel.address,
-            location=Location(latitude=hotel.latitude, longitude=hotel.longitude),
             description=hotel.description,
             photos=self._photos(hotel.photos),
             check_in_time=hotel.check_in_time,

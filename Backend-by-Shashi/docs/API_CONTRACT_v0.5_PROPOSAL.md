@@ -11,7 +11,7 @@ All examples below are real responses from the server, run locally with the demo
 | [3. Cancelling](#3-cancelling) | Showing the refund first, then cancelling |
 | [4. Offers](#4-offers) | Offers are real now, and codes work at checkout |
 | [5. 360° photos and 3D rooms](#5-360-photos-and-3d-rooms) | `has360` and `has3d` on hotels, and tour endpoints |
-| [6. Other changes](#6-other-changes) | Booking statuses, deleting accounts, request IDs, limits, longer chat replies, saved chats |
+| [6. Other changes](#6-other-changes) | Booking statuses, deleting accounts, request IDs, limits, longer chat replies, saved chats, hotel locations for the map |
 | [7. Supplier and admin portals](#7-supplier-and-admin-portals) | Endpoints for the partner and staff screens, for later |
 | [8. Error codes](#8-new-error-codes) | Every new code in one table |
 | [9. Hotel page extras](#9-hotel-page-extras) | Picking a room number, asking about a hotel, and reviews |
@@ -484,6 +484,16 @@ Palmera Cliff Resort, Vagator: ₹11,500 a night…",
 To carry on an opened chat, send its messages as usual (assistant ones with their `hotelIds`) plus the new question, and its `id` as `chatId`.
 
 **`DELETE /v1/me/chats/{id}` 🔒** deletes one: `204`. Another person's chat, or one already deleted, is `404 chat_not_found`. Deleting the account (6.1) deletes all of its chats.
+
+### 6.6 Hotel locations, for the map
+
+Every Hotel (contract 7.1) now has a `location`, in search results and the wishlist, so the search page's Map button can show all the results as pins without opening each hotel:
+
+```json
+"location": { "latitude": 15.6012, "longitude": 73.7354 }
+```
+
+It is the same field the hotel details already had. Nothing else in a Hotel changed. The smaller hotel cards in chat replies (contract 7.4) don't have it.
 
 ## 7. Supplier and admin portals
 

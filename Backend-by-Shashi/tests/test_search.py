@@ -36,6 +36,7 @@ def test_result_is_a_contract_hotel(client: TestClient) -> None:
             # In the app's display order, not the order stored.
             "amenities": ["wifi", "pool", "beachAccess"],
             "imageUrl": f"{BASE_URL}/media/demo/htl_cliff-1.png",
+            "location": {"latitude": 15.0, "longitude": 74.0},
         }
     ]
 

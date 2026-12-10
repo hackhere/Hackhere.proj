@@ -32,6 +32,11 @@ class Amenity(StrEnum):
 AMENITY_ORDER: tuple[Amenity, ...] = tuple(Amenity)
 
 
+class Location(ApiModel):
+    latitude: float
+    longitude: float
+
+
 class Hotel(ApiModel):
     """Contract section 7.1: a hotel card in search results and the wishlist."""
 
@@ -44,6 +49,7 @@ class Hotel(ApiModel):
     price_per_night: int
     amenities: list[Amenity]
     image_url: str
+    location: Location
 
 
 class HotelSuggestion(ApiModel):

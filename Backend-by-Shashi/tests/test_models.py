@@ -48,6 +48,7 @@ CONTRACT_EXAMPLES: list[tuple[type[BaseModel], dict[str, Any]]] = [
             "pricePerNight": 11500,
             "amenities": ["beachAccess", "pool", "spa", "breakfast"],
             "imageUrl": "https://cdn.example.com/hotels/palmera/cover.jpg",
+            "location": {"latitude": 15.6012, "longitude": 73.7354},
         },
     ),
     (
