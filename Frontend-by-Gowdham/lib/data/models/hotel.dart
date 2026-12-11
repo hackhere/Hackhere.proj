@@ -26,6 +26,7 @@ class Hotel {
     required this.amenities,
     required this.image,
     this.location,
+    this.nearby,
   });
 
   final String id;
@@ -48,6 +49,11 @@ class Hotel {
   /// section 6.6.
   final LatLng? location;
 
+  /// The closest place the search was asked to be near, and how far it is.
+  /// Only in results of a search with a preferred location (contract v0.5,
+  /// section 6.7).
+  final ({String name, double distanceKm})? nearby;
+
   /// Reads a Hotel from the API (API_CONTRACT.md, 7.1). Amenities the app
   /// doesn't know are skipped.
   factory Hotel.fromJson(Map<String, dynamic> json) => Hotel(
@@ -66,6 +72,13 @@ class Hotel {
     location: switch (json['location']) {
       {'latitude': final num latitude, 'longitude': final num longitude} =>
         LatLng(latitude.toDouble(), longitude.toDouble()),
+      _ => null,
+    },
+    nearby: switch (json['nearby']) {
+      {'name': final String name, 'distanceKm': final num distanceKm} => (
+        name: name,
+        distanceKm: distanceKm.toDouble(),
+      ),
       _ => null,
     },
   );

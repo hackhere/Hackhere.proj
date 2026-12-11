@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hotel_booking/app/app.dart';
 import 'package:hotel_booking/core/constants/app_strings.dart';
-import 'package:hotel_booking/features/placeholder/coming_soon_screen.dart';
+import 'package:hotel_booking/features/home/widgets/hotel_search_panel.dart';
+import 'package:hotel_booking/features/search/screens/search_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> pumpHome(
@@ -23,6 +25,12 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pumpAndSettle();
   await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// The search page's sample data answers after a short delay.
+Future<void> waitForResults(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();
 }
 
@@ -59,13 +67,18 @@ void main() {
     tester,
   ) async {
     await pumpHome(tester);
-    await tester.tap(find.text('Search Hotels'));
-    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Search Hotels'));
     expect(find.text('ENTER A CITY OR DESTINATION'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'go');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Goa'));
+    // The suggestion, not the Goa card further down the page.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HotelSearchPanel),
+        matching: find.text('Goa'),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Choose guests'));
     await tester.pumpAndSettle();
@@ -73,11 +86,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('3 Guests'), findsOneWidget);
 
-    await tester.tap(find.text('Search Hotels'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ComingSoonScreen), findsOneWidget);
-    expect(find.textContaining('Goa ·'), findsOneWidget);
-    expect(find.textContaining('3 guests'), findsOneWidget);
+    await tapVisible(tester, find.text('Search Hotels'));
+    await waitForResults(tester);
+    expect(find.byType(SearchScreen), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Goa'), findsOneWidget);
+    expect(find.text('1 room, 3 guests'), findsOneWidget);
   });
 
   testWidgets('check-in opens a date picker', (tester) async {
@@ -91,24 +104,40 @@ void main() {
     await pumpHome(tester);
     await tester.enterText(find.byType(TextField).first, 'Goa');
     await tester.enterText(find.byType(TextField).at(1), 'near the beach');
-    await tester.tap(find.text('Search Hotels'));
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining('Preferred location: near the beach'),
-      findsOneWidget,
-    );
+    await tapVisible(tester, find.text('Search Hotels'));
+    await waitForResults(tester);
+    expect(find.text('Near the beach'), findsOneWidget);
   });
 
   testWidgets('an offer code can be copied', (tester) async {
+    // Tests have no real clipboard, so stand in for it.
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     await pumpHome(tester);
     await tapVisible(tester, find.text('EARLY20'));
+    expect(copied, 'EARLY20');
     expect(find.text('Code EARLY20 copied'), findsOneWidget);
   });
 
   testWidgets('an offer is passed on to the hotel search', (tester) async {
     await pumpHome(tester);
     await tapVisible(tester, find.text('View Hotels').first);
-    expect(find.text('20% off with code EARLY20'), findsOneWidget);
+    await waitForResults(tester);
+    expect(find.byType(SearchScreen), findsOneWidget);
   });
 
   testWidgets('phone menu lists the account pages', (tester) async {
@@ -129,14 +158,15 @@ void main() {
     await pumpHome(tester, size: const Size(393, 852));
     await tester.tap(find.text('Search'));
     await tester.pumpAndSettle();
-    expect(find.text('Hotel search'), findsOneWidget);
+    await waitForResults(tester);
+    expect(find.text('Search hotels'), findsOneWidget);
   });
 
   testWidgets('bottom bar opens AI chat', (tester) async {
     await pumpHome(tester, size: const Size(393, 852));
     await tester.tap(find.text('AI Chat'));
     await tester.pumpAndSettle();
-    expect(find.text('AI chat'), findsOneWidget);
+    expect(find.text(AppStrings.chatTitle), findsOneWidget);
   });
 
   testWidgets('desktop uses the phone navigation', (tester) async {

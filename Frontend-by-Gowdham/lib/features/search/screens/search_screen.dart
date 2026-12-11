@@ -77,6 +77,7 @@ class _SearchScreenState extends State<SearchScreen> {
       widget.initial?.checkOut ?? DateUtils.addDaysToDate(_today, 2);
   late int _rooms = widget.initial?.rooms ?? 1;
   late int _guests = widget.initial?.guests ?? 2;
+  late String _near = widget.initial?.preferredLocation ?? '';
   HotelFilters _filters = const HotelFilters();
   HotelSort _sort = HotelSort.recommended;
 
@@ -96,7 +97,13 @@ class _SearchScreenState extends State<SearchScreen> {
     guests: _guests,
     filters: _filters,
     sort: _sort,
+    near: _near,
   );
+
+  /// "Near baga beach", but not "Near near the beach".
+  String get _nearLabel => _near.toLowerCase().startsWith('near ')
+      ? '${_near[0].toUpperCase()}${_near.substring(1)}'
+      : 'Near $_near';
 
   @override
   void initState() {
@@ -292,6 +299,32 @@ class _SearchScreenState extends State<SearchScreen> {
             alignment: AlignmentDirectional.centerStart,
             child: SampleDataNotice(),
           ),
+          const SizedBox(height: 12),
+        ],
+        if (_near.isNotEmpty) ...[
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: InputChip(
+              avatar: const Icon(Icons.near_me_outlined, size: 18),
+              label: Text(_nearLabel),
+              onDeleted: () => _update(() => _near = ''),
+              deleteButtonTooltipMessage: 'Remove preferred location',
+            ),
+          ),
+          // The place wasn't recognised, or every stay is too far from it.
+          if (!_loading &&
+              !_failed &&
+              !widget.sampleData &&
+              _results.isNotEmpty &&
+              _results.every((hotel) => hotel.nearby == null)) ...[
+            const SizedBox(height: 8),
+            Text(
+              'None of these stays are near "$_near", so they are in the '
+              'usual order.',
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: context.colors.textMuted),
+            ),
+          ],
           const SizedBox(height: 12),
         ],
         ResultsToolbar(

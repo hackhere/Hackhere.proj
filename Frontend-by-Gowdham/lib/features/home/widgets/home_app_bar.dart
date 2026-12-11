@@ -55,14 +55,16 @@ class HomeAppBar extends StatelessWidget {
             height: height,
             child: Row(
               children: [
-                Semantics(
-                  button: true,
-                  child: InkWell(
-                    onTap: onLogo,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: AppLogo(onDark: onDark),
+                Flexible(
+                  child: Semantics(
+                    button: true,
+                    child: InkWell(
+                      onTap: onLogo,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: AppLogo(onDark: onDark),
+                      ),
                     ),
                   ),
                 ),

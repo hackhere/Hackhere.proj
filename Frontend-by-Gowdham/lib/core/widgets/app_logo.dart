@@ -26,10 +26,17 @@ class AppLogo extends StatelessWidget {
                 ),
         ),
         const SizedBox(width: 10),
-        Text(
-          AppStrings.appName,
-          style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(color: onDark ? Colors.white : context.colors.ink),
+        // Shrinks to "Travel Ve…" rather than overflowing on narrow phones
+        // with large text.
+        Flexible(
+          child: Text(
+            AppStrings.appName,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(color: onDark ? Colors.white : context.colors.ink),
+          ),
         ),
       ],
     );

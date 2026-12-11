@@ -331,7 +331,12 @@ class _PasswordChecklist extends StatelessWidget {
                         color: color,
                       ),
                       const SizedBox(width: 6),
-                      Text(label, style: style?.copyWith(color: color)),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: style?.copyWith(color: color),
+                        ),
+                      ),
                     ],
                   ),
                 );

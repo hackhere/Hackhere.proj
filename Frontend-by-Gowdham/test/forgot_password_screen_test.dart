@@ -81,6 +81,8 @@ void main() {
     await tester.tap(find.text('Send Reset Link'));
     await tester.pumpAndSettle();
     expect(find.text('Check your email'), findsOneWidget);
+    await tester.ensureVisible(find.text('Use a different email or phone'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Use a different email or phone'));
     await tester.pumpAndSettle();
     expect(find.text('Send Reset Link'), findsOneWidget);

@@ -42,6 +42,7 @@ class HotelSearchQuery {
     required this.guests,
     this.filters = const HotelFilters(),
     this.sort = HotelSort.recommended,
+    this.near = '',
   });
 
   /// City, area or hotel name. Empty means anywhere.
@@ -52,6 +53,10 @@ class HotelSearchQuery {
   final int guests;
   final HotelFilters filters;
   final HotelSort sort;
+
+  /// Preferred location, such as "Baga Beach" or "airport". Empty means none.
+  /// The backend puts the closest hotels first; sample data ignores it.
+  final String near;
 
   int get nights => checkOut.difference(checkIn).inDays;
 }

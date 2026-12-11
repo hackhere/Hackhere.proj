@@ -33,6 +33,7 @@ class HotelRepository {
         if (filters.amenities.isNotEmpty)
           'amenities': filters.amenities.map((a) => a.name).join(','),
         'sort': query.sort.name,
+        if (query.near.isNotEmpty) 'near': query.near,
       },
     );
     return readJson(

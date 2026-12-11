@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hotel_booking/data/mock_data/sample_hotels.dart';
 import 'package:hotel_booking/data/models/hotel.dart';
+import 'package:hotel_booking/data/models/hotel_search_criteria.dart';
 import 'package:hotel_booking/data/models/hotel_search_query.dart';
 import 'package:hotel_booking/features/search/screens/search_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ Future<void> pumpSearch(
   Future<List<Hotel>> Function(HotelSearchQuery) onSearch, {
   Size size = const Size(393, 852),
   void Function(List<Hotel>, HotelSearchQuery)? onShowMap,
+  HotelSearchCriteria? initial,
 }) async {
   tester.view
     ..physicalSize = size
@@ -20,6 +22,7 @@ Future<void> pumpSearch(
   await tester.pumpWidget(
     testApp(
       SearchScreen(
+        initial: initial,
         onSearch: onSearch,
         onViewHotel: (_, _) {},
         onShowMap: onShowMap ?? (_, _) {},
@@ -36,6 +39,98 @@ Future<void> pumpSearch(
 }
 
 void main() {
+  test('reads how far a result is from the preferred location', () {
+    Map<String, dynamic> json(Object? nearby) => {
+      'id': 'h',
+      'name': 'H',
+      'area': 'Vagator',
+      'city': 'Goa',
+      'rating': 4.5,
+      'reviewCount': 10,
+      'pricePerNight': 5000,
+      'amenities': const [],
+      'imageUrl': 'https://example.com/h.jpg',
+      'nearby': nearby,
+    };
+    expect(
+      Hotel.fromJson(json({'name': 'Baga Beach', 'distanceKm': 5})).nearby,
+      (name: 'Baga Beach', distanceKm: 5.0),
+    );
+    expect(Hotel.fromJson(json(null)).nearby, isNull);
+  });
+
+  testWidgets('preferred location is sent, shown and can be removed', (
+    tester,
+  ) async {
+    final asked = <String>[];
+    final hotel = SampleHotels.all.first;
+    await pumpSearch(
+      tester,
+      (query) async {
+        asked.add(query.near);
+        return [
+          Hotel(
+            id: hotel.id,
+            name: hotel.name,
+            area: hotel.area,
+            city: hotel.city,
+            rating: hotel.rating,
+            reviewCount: hotel.reviewCount,
+            pricePerNight: hotel.pricePerNight,
+            amenities: hotel.amenities,
+            image: hotel.image,
+            nearby: query.near.isEmpty
+                ? null
+                : (name: 'Baga Beach', distanceKm: 5.1),
+          ),
+        ];
+      },
+      initial: HotelSearchCriteria(
+        destination: 'Goa',
+        checkIn: DateTime(2026, 12, 20),
+        checkOut: DateTime(2026, 12, 22),
+        rooms: 1,
+        guests: 2,
+        preferredLocation: 'baga beach',
+      ),
+    );
+    expect(asked, ['baga beach']);
+    expect(find.text('Near baga beach'), findsOneWidget);
+    expect(find.text('5.1 km from Baga Beach'), findsOneWidget);
+    expect(find.textContaining('None of these stays are near'), findsNothing);
+
+    await tester.tap(find.byTooltip('Remove preferred location'));
+    await tester.pumpAndSettle();
+    expect(asked, ['baga beach', '']);
+    expect(find.text('Near baga beach'), findsNothing);
+    expect(find.text('5.1 km from Baga Beach'), findsNothing);
+  });
+
+  testWidgets('says when no stay is near the preferred location', (
+    tester,
+  ) async {
+    await pumpSearch(
+      tester,
+      (_) async => SampleHotels.all.take(2).toList(),
+      initial: HotelSearchCriteria(
+        destination: 'Bangalore',
+        checkIn: DateTime(2026, 12, 20),
+        checkOut: DateTime(2026, 12, 22),
+        rooms: 1,
+        guests: 2,
+        preferredLocation: 'Lalbagh',
+      ),
+    );
+    expect(find.text('Near Lalbagh'), findsOneWidget);
+    expect(
+      find.text(
+        'None of these stays are near "Lalbagh", so they are in the usual '
+        'order.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   for (final size in const [Size(320, 640), Size(1440, 900)]) {
     testWidgets('lays out at $size', (tester) async {
       await pumpSearch(tester, SampleHotels.search, size: size);

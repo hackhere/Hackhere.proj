@@ -140,6 +140,26 @@ class _Details extends StatelessWidget {
             Flexible(child: Text('${hotel.area}, ${hotel.city}', style: muted)),
           ],
         ),
+        if (hotel.nearby case final nearby?) ...[
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Icon(
+                Icons.near_me_outlined,
+                size: 16,
+                color: context.colors.textMuted,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  '${nearby.distanceKm.toStringAsFixed(1)} km from '
+                  '${nearby.name}',
+                  style: muted,
+                ),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 10),
         Row(
           children: [

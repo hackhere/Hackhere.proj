@@ -160,7 +160,7 @@ void main() {
       await tester.tap(find.text('Your Goa trip is confirmed'));
       await tester.pumpAndSettle();
       expect(find.text("Couldn't mark as read. Try again."), findsOneWidget);
-      expect(find.bySemanticsLabel('Unread'), findsNWidgets(2));
+      expect(find.bySemanticsLabel(RegExp('^Unread')), findsNWidgets(2));
     });
   });
 }

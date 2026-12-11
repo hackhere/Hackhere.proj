@@ -59,9 +59,11 @@ class AppMenuDrawer extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(left: 12),
-                  child: AppLogo(),
+                const Flexible(
+                  child: Padding(
+                    padding: EdgeInsets.only(left: 12),
+                    child: AppLogo(),
+                  ),
                 ),
                 const Spacer(),
                 IconButton(
