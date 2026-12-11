@@ -11,7 +11,7 @@ All examples below are real responses from the server, run locally with the demo
 | [3. Cancelling](#3-cancelling) | Showing the refund first, then cancelling |
 | [4. Offers](#4-offers) | Offers are real now, and codes work at checkout |
 | [5. 360° photos and 3D rooms](#5-360-photos-and-3d-rooms) | `has360` and `has3d` on hotels, and tour endpoints |
-| [6. Other changes](#6-other-changes) | Booking statuses, deleting accounts, request IDs, limits, longer chat replies, saved chats, hotel locations for the map |
+| [6. Other changes](#6-other-changes) | Booking statuses, deleting accounts, request IDs, limits, longer chat replies, saved chats, hotel locations for the map, preferred location |
 | [7. Supplier and admin portals](#7-supplier-and-admin-portals) | Endpoints for the partner and staff screens, for later |
 | [8. Error codes](#8-new-error-codes) | Every new code in one table |
 | [9. Hotel page extras](#9-hotel-page-extras) | Picking a room number, asking about a hotel, and reviews |
@@ -494,6 +494,32 @@ Every Hotel (contract 7.1) now has a `location`, in search results and the wishl
 ```
 
 It is the same field the hotel details already had. Nothing else in a Hotel changed. The smaller hotel cards in chat replies (contract 7.4) don't have it.
+
+### 6.7 Preferred location
+
+This answers v0.4 open question 5. `GET /v1/hotels/search` takes an optional `near` (at most 100 characters): the home page's "Preferred location" box, sent as typed.
+
+- A named place picks that place: `baga beach`, `Charminar`, `chennai airport`, `majestic`.
+- Otherwise a kind of place picks every place of that kind: `beach`, `airport`, `railway station` (or `train`), `city centre`.
+- Anything else is ignored, and the search is the same as without `near`.
+
+`near` never hides a hotel. Each result gets `nearby`, the closest matching place within 25 km in a straight line, or `null` when none is that close. With the `recommended` sort, the closest hotels come first and those with `nearby: null` come last; any other sort is kept as it is. The response also says what `near` was understood as, so the app can show it, or `null` when nothing was recognised. Searching `destination=goa&near=baga beach`:
+
+```json
+{
+  "hotels": [
+    { "id": "...", "name": "Palmera Cliff Resort", "area": "Vagator", "...": "...",
+      "nearby": { "name": "Baga Beach", "distanceKm": 5.1 } },
+    { "id": "...", "name": "Blue Door Inn", "area": "Fontainhas, Panaji", "...": "...",
+      "nearby": { "name": "Baga Beach", "distanceKm": 10.8 } },
+    { "id": "...", "name": "Sandbar Bay Cottages", "area": "Palolem", "...": "...",
+      "nearby": null }
+  ],
+  "near": "Baga Beach"
+}
+```
+
+For a kind of place, `near` is a phrase such as `"the beach"` or `"the airport"`. `nearby` is only in search results, never in the wishlist. The places are beaches, airports, railway stations, city centres and main sights in the five demo cities; more come with new cities.
 
 ## 7. Supplier and admin portals
 

@@ -8,7 +8,12 @@ from fastapi import APIRouter, Query
 from app.deps import Catalogue, Today
 from app.features.hotel_details.service import MAX_GUESTS, MAX_ROOMS, validate_stay
 from app.features.hotel_search.schemas import SearchResponse, SortOrder
-from app.features.hotel_search.service import SearchFilters, parse_amenities, search
+from app.features.hotel_search.service import (
+    SearchFilters,
+    match_near,
+    parse_amenities,
+    search,
+)
 from app.schemas.common import ErrorResponse
 
 router = APIRouter(prefix="/hotels")
@@ -40,6 +45,10 @@ def search_hotels(
         str | None, Query(description="Comma-separated; hotels must have all of them.")
     ] = None,
     sort: SortOrder = SortOrder.RECOMMENDED,
+    near: Annotated[
+        str | None,
+        Query(max_length=100, description="Preferred location, such as a beach or airport."),
+    ] = None,
 ) -> SearchResponse:
     stay = validate_stay(check_in, check_out, rooms, guests, today)
     filters = SearchFilters(
@@ -48,5 +57,9 @@ def search_hotels(
         min_rating=min_rating,
         amenities=parse_amenities(amenities),
         sort=sort,
+        near=near,
     )
-    return SearchResponse(hotels=search(catalogue, stay, filters))
+    places = match_near(near)
+    return SearchResponse(
+        hotels=search(catalogue, stay, filters), near=places.label if places else None
+    )

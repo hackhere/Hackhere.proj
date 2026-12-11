@@ -37,6 +37,7 @@ def test_result_is_a_contract_hotel(client: TestClient) -> None:
             "amenities": ["wifi", "pool", "beachAccess"],
             "imageUrl": f"{BASE_URL}/media/demo/htl_cliff-1.png",
             "location": {"latitude": 15.0, "longitude": 74.0},
+            "nearby": None,  # only filled when the search has `near`
         }
     ]
 
@@ -60,7 +61,7 @@ def test_destination_matches_city_area_or_name(
 def test_no_matches_is_an_empty_list(client: TestClient) -> None:
     response = client.get(SEARCH, params=stay(TUE, WED, destination="Atlantis"))
     assert response.status_code == 200
-    assert response.json() == {"hotels": []}
+    assert response.json() == {"hotels": [], "near": None}
 
 
 def test_unpublished_hotels_never_appear(client: TestClient) -> None:
@@ -161,3 +162,63 @@ def test_check_out_on_the_last_allowed_day_is_fine(client: TestClient) -> None:
 
 def test_today_is_a_valid_check_in(client: TestClient) -> None:
     assert client.get(SEARCH, params=stay("2026-12-07", TUE)).status_code == 200
+
+
+# Preferred location (contract section 6.7). In the test catalogue the cliff resort is
+# at 15.0, 74.0, the huts on Palolem beach and the brick house in Koramangala.
+
+
+def near_search(client: TestClient, **params: Any) -> dict[str, Any]:
+    response = client.get(SEARCH, params=stay(TUE, WED, **params))
+    assert response.status_code == 200, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+def test_near_a_named_place_says_how_far_and_puts_the_closest_first(
+    client: TestClient,
+) -> None:
+    body = near_search(client, near="palolem beach")
+    assert body["near"] == "Palolem Beach"
+    assert [(h["id"], h["nearby"]) for h in body["hotels"]] == [
+        # The huts come first though the resort ranks higher without `near`.
+        ("htl_hut", {"name": "Palolem Beach", "distanceKm": 0.2}),
+        ("htl_cliff", {"name": "Palolem Beach", "distanceKm": 2.8}),
+        ("htl_brick", None),  # Bangalore: never hidden, just last
+    ]
+
+
+def test_near_a_kind_of_place_uses_the_closest_one(client: TestClient) -> None:
+    body = near_search(client, near="Near the BEACH, please")
+    assert body["near"] == "the beach"
+    assert [h["nearby"] and h["nearby"]["name"] for h in body["hotels"]] == [
+        "Palolem Beach",
+        "Palolem Beach",
+        None,
+    ]
+
+
+def test_a_place_too_far_from_every_hotel_changes_nothing(client: TestClient) -> None:
+    body = near_search(client, near="goa airport")  # both airports are over 25 km away
+    assert body["near"] == "the airport"
+    assert [h["nearby"] for h in body["hotels"]] == [None, None, None]
+    assert [h["id"] for h in body["hotels"]] == ids(client, **stay(TUE, WED))
+
+
+@pytest.mark.parametrize("near", ["", "somewhere quiet", "seashells"])
+def test_unrecognised_near_is_ignored(client: TestClient, near: str) -> None:
+    body = near_search(client, near=near)
+    assert body["near"] is None
+    assert [h["id"] for h in body["hotels"]] == ids(client, **stay(TUE, WED))
+
+
+def test_near_keeps_a_chosen_sort(client: TestClient) -> None:
+    body = near_search(client, near="palolem", sort="priceHigh")
+    found = [h["pricePerNight"] for h in body["hotels"]]
+    assert found == sorted(found, reverse=True)
+    assert body["hotels"][0]["nearby"] is not None
+
+
+def test_near_is_at_most_100_characters(client: TestClient) -> None:
+    response = client.get(SEARCH, params=stay(TUE, WED, near="x" * 101))
+    assert response.status_code == 400
