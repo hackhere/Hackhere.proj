@@ -55,20 +55,26 @@ class HomeAppBar extends StatelessWidget {
             height: height,
             child: Row(
               children: [
-                Flexible(
-                  child: Semantics(
-                    button: true,
-                    child: InkWell(
-                      onTap: onLogo,
-                      borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: AppLogo(onDark: onDark),
+                // All the free space, so the name is only shortened when
+                // the screen really is too narrow for it.
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Semantics(
+                      button: true,
+                      child: InkWell(
+                        onTap: onLogo,
+                        borderRadius: BorderRadius.circular(
+                          AppTheme.radiusSmall,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: AppLogo(onDark: onDark),
+                        ),
                       ),
                     ),
                   ),
                 ),
-                const Spacer(),
                 if (!context.isMobile)
                   CustomButton(
                     label: userName ?? 'Login',

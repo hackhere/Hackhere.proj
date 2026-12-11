@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hotel_booking/app/app.dart';
@@ -138,6 +139,16 @@ void main() {
     await tapVisible(tester, find.text('View Hotels').first);
     await waitForResults(tester);
     expect(find.byType(SearchScreen), findsOneWidget);
+  });
+
+  testWidgets('the app name is shown in full when there is room', (
+    tester,
+  ) async {
+    await pumpHome(tester, size: const Size(540, 900));
+    final name = tester.renderObject<RenderParagraph>(
+      find.text(AppStrings.appName).first,
+    );
+    expect(name.didExceedMaxLines, isFalse);
   });
 
   testWidgets('phone menu lists the account pages', (tester) async {

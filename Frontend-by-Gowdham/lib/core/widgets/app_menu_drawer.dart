@@ -59,13 +59,15 @@ class AppMenuDrawer extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Flexible(
+                const Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(left: 12),
-                    child: AppLogo(),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: AppLogo(),
+                    ),
                   ),
                 ),
-                const Spacer(),
                 IconButton(
                   tooltip: 'Close menu',
                   onPressed: () => Navigator.of(context).pop(),
